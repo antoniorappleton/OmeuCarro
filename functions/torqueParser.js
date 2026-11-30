@@ -20,7 +20,7 @@ const DEFAULT_PIDS = {
   distanceToEmptyKm: ["kff126a"],
   fuelUsedTrip: ["kff1271"],
   boost: ["kff12a5"],
-  map: ["k0b", "0b"],
+  map: ["k0b", "0b", "kb"],
   baro: ["k33", "33"],
   ambientTemp: ["k46", "46"],
   throttle: ["k11", "11"],

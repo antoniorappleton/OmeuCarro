@@ -47,3 +47,25 @@ test("pidMap explícito tem prioridade sobre o PID padrão", () => {
   );
   assert.equal(parsed.map, 87);
 });
+
+test("reconhece os códigos enviados pela L100 Companion e o MAP do Torque", () => {
+  const { parsed } = parseTorquePayload({
+    kd: "62", kc: "1800", k4: "41.2", k10: "12.5", k0b: "101", k11: "18.4",
+    k06: "-2.3", k07: "4.7", k5: "88", kf: "31", k2c: "12.2", k2d: "-0.8",
+    k7a: "1.25", k2f: "55.3", k46: "18", k33: "100", a6: "123456.7", k42: "14.1",
+  });
+  assert.equal(parsed.speed, 62);
+  assert.equal(parsed.map, 101);
+  assert.equal(parsed.stft, -2.3);
+  assert.equal(parsed.ltft, 4.7);
+  assert.equal(parsed.throttle, 18.4);
+  assert.equal(parsed.egrCmd, 12.2);
+  assert.equal(parsed.egrErr, -0.8);
+  assert.equal(parsed.dpfDiffPressure, 1.25);
+  assert.equal(parsed.baro, 100);
+  assert.equal(parsed.ambientTemp, 18);
+  assert.equal(parsed.intake, 31);
+  assert.equal(parsed.voltage, 14.1);
+  assert.equal(parseTorquePayload({ kb: "140" }).parsed.map, 140);
+  assert.equal(parseTorquePayload({ kc: "800" }).parsed.speed, null);
+});

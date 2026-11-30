@@ -3,9 +3,9 @@
 // ===============================
 
 // Aumenta a versão sempre que fizeres deploy
-const STATIC_CACHE = "l100-static-v38";
-const RUNTIME_CACHE = "l100-runtime-v38";
-const TILES_CACHE = "l100-tiles-v38";
+const STATIC_CACHE = "l100-static-v39";
+const RUNTIME_CACHE = "l100-runtime-v39";
+const TILES_CACHE = "l100-tiles-v39";
 const OFFLINE_EXTERNAL_ASSETS = new Set([
   "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js",
@@ -96,7 +96,7 @@ self.addEventListener("install", (event) => {
 // ACTIVATE – Limpa caches antigas
 // ===============================
 self.addEventListener("activate", (event) => {
-  console.log("[SW] Activate v38");
+  console.log("[SW] Activate v39");
 
   event.waitUntil(
     caches.keys().then((names) =>

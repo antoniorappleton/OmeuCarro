@@ -20,12 +20,17 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.TripMetrics = api;
 })(typeof self !== "undefined" ? self : this, function () {
-  const VERSION = 4;
+  const VERSION = 5;
 
   const GAP_MAX_S = 120; // intervalos maiores = falha de ligação; não integra
   const MOVING_KMH = 3; // abaixo disto o carro está parado
   const HIGH_RPM = 3000;
   const OVERSPEED_KMH = 120;
+  // Uma leitura de velocidade perdida (timeout do ELM327) equivale a amostragem mais
+  // espaçada: integra-se entre as duas velocidades válidas se distarem <= 10 s.
+  const SPEED_BRIDGE_S = 10;
+  // Acima de 5% do tempo sem velocidade, distância/ralenti/score ficam indisponíveis.
+  const SPEED_MISSING_TOL = 0.05;
   const OBD_PROFILE_FIELDS = Object.freeze([
     "speed", "rpm", "coolant", "engineLoad", "intake", "maf", "voltage",
     "l100", "tripDistance", "tripL100", "fuelUsedTrip", "avgSpeedMoving",
@@ -68,7 +73,12 @@
       intervalHistogram: Array(122).fill(0),
       obdProfile: {},
       lastSpeed: null,
-      missingSpeed: false,
+      lastValidSpeed: null,
+      lastValidSpeedTs: null,
+      speedTrackedSec: 0, // tempo integrável (intervalos <= GAP_MAX_S)
+      speedMissingSec: 0, // tempo sem velocidade que não foi possível ligar
+      speedPendingSec: 0, // tempo sem velocidade à espera da próxima leitura válida
+      speedPendingEngineSec: 0,
       lastHarshTs: 0,
 
       distCalcKm: 0,
@@ -177,7 +187,6 @@
 
     const rawSpeed = num(p.speed);
     const speed = rawSpeed !== null && rawSpeed >= 0 ? rawSpeed : null;
-    if (speed === null) s.missingSpeed = true;
     const rpm = num(p.rpm);
     const coolant = num(p.coolant);
     const volt = num(p.voltage);
@@ -221,18 +230,26 @@
       else s.qualityCoveredSec += dt;
 
       if (dt <= GAP_MAX_S) {
-        if (s.lastSpeed !== null && speed !== null) {
+        const engineOn = (rpm !== null && rpm > 300) || speed > 0;
+        s.speedTrackedSec += dt;
+        const speedKnown = s.lastSpeed !== null && speed !== null;
+        if (speedKnown) {
           s.distCalcKm += (((s.lastSpeed + speed) / 2) * dt) / 3600;
+        } else {
+          s.speedPendingSec += dt;
+          if (engineOn) s.speedPendingEngineSec += dt;
         }
 
-        const engineOn = (rpm !== null && rpm > 300) || speed > 0;
         if (engineOn) {
           s.engineSec += dt;
-          if (speed >= MOVING_KMH) s.movingSec += dt;
-          else if (speed !== null) s.idleSec += dt;
+          // Troços sem velocidade são classificados em resolveSpeedGap().
+          if (speedKnown) {
+            if (speed >= MOVING_KMH) s.movingSec += dt;
+            else s.idleSec += dt;
+            if (speed > OVERSPEED_KMH) s.overspeedSec += dt;
+          }
           if (rpm !== null) s.rpmSum += rpm * dt;
           if (rpm !== null && rpm > HIGH_RPM) s.highRpmSec += dt;
-          if (speed > OVERSPEED_KMH) s.overspeedSec += dt;
           if (volt !== null && volt > 5 && volt < 20) {
             s.voltSum += volt * dt;
             s.voltSec += dt;
@@ -267,13 +284,47 @@
           }
         }
       }
+
+      if (speed !== null && s.speedPendingSec > 0) resolveSpeedGap(s, ts, speed);
     }
 
     if (s.lastTs === null || ts >= s.lastTs) {
       s.lastTs = ts;
       s.lastSpeed = speed;
+      if (speed !== null) {
+        s.lastValidSpeed = speed;
+        s.lastValidSpeedTs = ts;
+      }
     }
     return s;
+  }
+
+  // Fecha um troço sem velocidade quando chega uma leitura válida: se as duas
+  // velocidades válidas estão próximas no tempo, trata-se como amostragem mais
+  // espaçada; caso contrário o troço fica registado como tempo sem velocidade.
+  function resolveSpeedGap(s, ts, speed) {
+    const span = s.lastValidSpeedTs !== null ? (ts - s.lastValidSpeedTs) / 1000 : Infinity;
+    if (span <= SPEED_BRIDGE_S) {
+      const mean = (s.lastValidSpeed + speed) / 2;
+      s.distCalcKm += (mean * s.speedPendingSec) / 3600;
+      if (mean >= MOVING_KMH) s.movingSec += s.speedPendingEngineSec;
+      else s.idleSec += s.speedPendingEngineSec;
+      if (mean > OVERSPEED_KMH) s.overspeedSec += s.speedPendingEngineSec;
+    } else {
+      s.speedMissingSec += s.speedPendingSec;
+    }
+    s.speedPendingSec = 0;
+    s.speedPendingEngineSec = 0;
+  }
+
+  // Fração do tempo integrável sem velocidade (troços por resolver contam como falta).
+  function speedMissingFraction(s) {
+    if (!(s.speedTrackedSec > 0)) return s.obdProfile.speed ? 0 : 1;
+    return Math.min(1, (s.speedMissingSec + s.speedPendingSec) / s.speedTrackedSec);
+  }
+
+  function speedIncomplete(s) {
+    return speedMissingFraction(s) > SPEED_MISSING_TOL;
   }
 
   function fromReadings(readings, meta) {
@@ -342,7 +393,7 @@
   // Score 0–100: começa em 100 e desconta por hábitos que gastam combustível
   // ou desgastam o carro. Só é calculado com pelo menos 1 min em movimento.
   function computeScore(s, distanceKm) {
-    if (s.missingSpeed || s.movingSec < 60) return { score: null, penalties: {} };
+    if (speedIncomplete(s) || s.movingSec < 60) return { score: null, penalties: {} };
     const per100km = (n) => (distanceKm > 1 ? (n / distanceKm) * 100 : n * 10);
     const pen = {
       aceleracoes: Math.min(25, per100km(s.harshAccel) * 1.5),
@@ -366,7 +417,8 @@
     const price = num(opts.pricePerLiter);
 
     const useTorqueDist = s.torqueDistKm > 0.1;
-    const distanceKm = useTorqueDist ? s.torqueDistKm : s.missingSpeed ? null : s.distCalcKm;
+    const missingSpeed = speedIncomplete(s);
+    const distanceKm = useTorqueDist ? s.torqueDistKm : missingSpeed ? null : s.distCalcKm;
     const durationMin =
       s.firstTs !== null && s.lastTs !== null ? (s.lastTs - s.firstTs) / 60000 : 0;
 
@@ -398,11 +450,14 @@
       distanceSource: useTorqueDist ? "torque" : distanceKm === null ? null : "velocidade",
       durationMin: round(durationMin, 1),
       avgSpeed: durationMin > 0 && distanceKm !== null ? round(distanceKm / (durationMin / 60), 1) : null,
-      avgMovingSpeed: !s.missingSpeed && s.movingSec > 30 ? round(s.distCalcKm / (s.movingSec / 3600), 1) : null,
+      avgMovingSpeed: !missingSpeed && s.movingSec > 30 ? round(s.distCalcKm / (s.movingSec / 3600), 1) : null,
       maxSpeed: s.obdProfile.speed ? round(s.maxSpeed, 0) : null,
-      movingMin: s.missingSpeed ? null : round(s.movingSec / 60, 1),
-      idleMin: s.missingSpeed ? null : round(s.idleSec / 60, 1),
-      idlePct: !s.missingSpeed && s.engineSec > 0 ? round((s.idleSec / s.engineSec) * 100, 0) : null,
+      movingMin: missingSpeed ? null : round(s.movingSec / 60, 1),
+      idleMin: missingSpeed ? null : round(s.idleSec / 60, 1),
+      idlePct: !missingSpeed && s.idleSec + s.movingSec > 0
+        ? round((s.idleSec / (s.idleSec + s.movingSec)) * 100, 0)
+        : null,
+      speedMissingPct: round(speedMissingFraction(s) * 100, 1),
       avgRpm: s.engineSec > 0 && s.rpmSum > 0 ? round(s.rpmSum / s.engineSec, 0) : null,
       maxRpm: round(s.maxRpm, 0),
       highRpmPct: s.movingSec > 0 ? round((s.highRpmSec / s.movingSec) * 100, 0) : null,

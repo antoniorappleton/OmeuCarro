@@ -199,20 +199,64 @@ test("toTripFields mantém os campos usados pela app (compatibilidade)", () => {
 });
 
 
-test("velocidade ausente não inventa distância, ralenti ou eventos", () => {
+test("velocidade ausente prolongada não inventa distância, ralenti ou eventos", () => {
   for (const missing of [null, undefined, "", -1]) {
-    const state = T.fromReadings(drive([60, missing, 60], { extra: () => ({ rpm: 1500 }) }));
+    // 10 min a 60 km/h com 2 min seguidos sem velocidade (20% do tempo)
+    const speeds = constant(60, 600).map((v, i) => (i >= 100 && i < 160 ? missing : v));
+    const state = T.fromReadings(drive(speeds, { extra: () => ({ rpm: 1500 }) }));
     const sum = T.summarize(state);
-    assert.equal(state.distCalcKm, 0);
-    assert.equal(state.idleSec, 0);
+    assert.ok(state.distCalcKm < 10, "não integra o troço sem velocidade");
     assert.equal(sum.distanceKm, null);
     assert.equal(sum.avgSpeed, null);
     assert.equal(sum.idlePct, null);
     assert.equal(sum.score, null);
     assert.equal(sum.harshBrake, 0);
     assert.equal(sum.harshAccel, 0);
+    assert.ok(Math.abs(sum.speedMissingPct - 20.3) < 0.1, `${sum.speedMissingPct}`);
     assert.equal(T.toTripFields(sum).distancia, null);
   }
+});
+
+test("sem nenhuma velocidade a distância fica indisponível", () => {
+  const state = T.fromReadings(drive([null, null, null], { extra: () => ({ rpm: 1500 }) }));
+  const sum = T.summarize(state);
+  assert.equal(state.distCalcKm, 0);
+  assert.equal(state.idleSec, 0);
+  assert.equal(sum.distanceKm, null);
+  assert.equal(sum.speedMissingPct, 100);
+});
+
+test("leitura de velocidade perdida isolada (timeout ELM327) não anula a viagem", () => {
+  // 10 min a 60 km/h com uma leitura perdida a cada minuto
+  const speeds = constant(60, 600).map((v, i) => (i % 30 === 15 ? null : v));
+  const sum = T.summarize(T.fromReadings(drive(speeds)));
+  assert.ok(Math.abs(sum.distanceKm - 10) < 0.01, `distância ${sum.distanceKm}`);
+  assert.equal(sum.speedMissingPct, 0);
+  assert.equal(sum.avgMovingSpeed, 60);
+  assert.equal(sum.idlePct, 0);
+  assert.equal(sum.harshAccel, 0);
+  assert.equal(sum.harshBrake, 0);
+  assert.notEqual(sum.score, null);
+});
+
+test("falha curta acima da ponte conta como tempo sem velocidade, abaixo da tolerância", () => {
+  // 20 s sem velocidade em 10 min (≈3%): distância calculada, sem inventar o troço
+  const speeds = constant(60, 600).map((v, i) => (i >= 100 && i < 110 ? null : v));
+  const sum = T.summarize(T.fromReadings(drive(speeds)));
+  assert.ok(sum.distanceKm > 9.6 && sum.distanceKm < 10, `distância ${sum.distanceKm}`);
+  assert.ok(sum.speedMissingPct > 0 && sum.speedMissingPct <= 5);
+});
+
+test("estado persistido da versão anterior continua a acumular sem NaN", () => {
+  const readings = drive(constant(60, 120));
+  const state = T.fromReadings(readings.slice(0, 30));
+  for (const k of ["lastValidSpeed", "lastValidSpeedTs", "speedTrackedSec", "speedMissingSec",
+    "speedPendingSec", "speedPendingEngineSec"]) delete state[k];
+  state.v = 4;
+  state.missingSpeed = false;
+  for (const r of readings.slice(30)) T.step(state, r);
+  const sum = T.summarize(state);
+  assert.ok(Number.isFinite(sum.distanceKm), `distância ${sum.distanceKm}`);
 });
 
 test("zero de velocidade continua válido e contador de distância funciona sem velocidade", () => {
