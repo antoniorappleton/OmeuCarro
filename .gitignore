@@ -73,3 +73,6 @@ companion/.gradle/
 companion/.kotlin/
 companion/app/build/
 companion/local.properties
+
+# APKs geradas da Companion (distribuir fora do git)
+companion/*.apk
