@@ -2234,7 +2234,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const diagnostic = trip.diagnostico;
         const quality = trip.qualidadeDados;
         const states = {
-          normal: { icon: "✓", label: "Tudo normal nesta viagem", className: "good" },
+          cobertura_parcial: { icon: "?", label: "Cobertura parcial — há sistemas desconhecidos", className: "neutral" },
+          normal: { icon: "✓", label: "Sem alertas nos parâmetros analisados", className: "good" },
           a_vigiar: { icon: "!", label: "A vigiar", className: "warning" },
           verificar: { icon: "!", label: "Recomenda-se verificar", className: "critical" },
           dados_insuficientes: { icon: "?", label: "Dados insuficientes", className: "neutral" },
@@ -2304,6 +2305,9 @@ document.addEventListener("DOMContentLoaded", () => {
             </li>`;
           })
           .join("");
+        const coverageMarkup = (diagnostic?.sistemas || []).map((system) =>
+          `<p class="ts-note">${escapeHtml(system.nome)}: ${system.estado === "desconhecido" ? "desconhecido — dados insuficientes" : "dados disponíveis — não confirma ausência de avarias"}</p>`
+        ).join("");
         const learningMarkup = (diagnostic?.aprendizagem || [])
           .map((item) => `<p class="ts-note">${escapeHtml(item.mensagem || "A aprender o seu carro (0/5 viagens válidas).")}</p>`)
           .join("");
@@ -2315,6 +2319,7 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>
           ${qualityLabel ? `<span class="ts-quality">${escapeHtml(qualityLabel)}</span>` : ""}
           ${findings.length ? `<ul class="ts-health-list">${findingMarkup}</ul>` : ""}
+          ${coverageMarkup}
           ${learningMarkup}
         </section>`;
       }
@@ -3329,7 +3334,9 @@ document.addEventListener("DOMContentLoaded", () => {
         : state === "a_vigiar" || Number(mode6?.summary?.nearLimitCount) > 0
           ? { text: "A vigiar", dot: "status-warning" }
           : state === "normal"
-            ? { text: "Tudo normal", dot: "status-success" }
+            ? { text: "Sem alertas nos dados analisados", dot: "status-success" }
+            : state === "cobertura_parcial"
+              ? { text: "Cobertura parcial", dot: "status-neutral" }
             : state === "dados_insuficientes"
               ? { text: "Dados insuficientes", dot: "status-neutral" }
               : state === "indisponivel"

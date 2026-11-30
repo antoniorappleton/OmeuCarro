@@ -21,7 +21,8 @@
       "functions/**",
       "companion/**",
       "docs/**",
-      "archive/**"
+      "archive/**",
+      "Interpretar Leituras OBD2.html.pdf"
     ]
   },
   "emulators": {

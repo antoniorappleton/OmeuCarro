@@ -197,3 +197,32 @@ test("toTripFields mantém os campos usados pela app (compatibilidade)", () => {
     assert.ok(k in f.metricas, k);
   assert.equal(f.calcVersion, T.VERSION);
 });
+
+
+test("velocidade ausente não inventa distância, ralenti ou eventos", () => {
+  for (const missing of [null, undefined, "", -1]) {
+    const state = T.fromReadings(drive([60, missing, 60], { extra: () => ({ rpm: 1500 }) }));
+    const sum = T.summarize(state);
+    assert.equal(state.distCalcKm, 0);
+    assert.equal(state.idleSec, 0);
+    assert.equal(sum.distanceKm, null);
+    assert.equal(sum.avgSpeed, null);
+    assert.equal(sum.idlePct, null);
+    assert.equal(sum.score, null);
+    assert.equal(sum.harshBrake, 0);
+    assert.equal(sum.harshAccel, 0);
+    assert.equal(T.toTripFields(sum).distancia, null);
+  }
+});
+
+test("zero de velocidade continua válido e contador de distância funciona sem velocidade", () => {
+  const stopped = T.summarize(T.fromReadings(drive([0, 0, 0])));
+  assert.equal(stopped.distanceKm, 0);
+  assert.equal(stopped.idlePct, 100);
+  const counter = T.summarize(T.fromReadings(drive([null, null, null], {
+    extra: (i) => ({ rpm: 1500, tripDistance: i }),
+  })));
+  assert.equal(counter.distanceKm, 2);
+  assert.equal(counter.distanceSource, "torque");
+  assert.equal(counter.maxSpeed, null);
+});

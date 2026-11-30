@@ -380,6 +380,31 @@ const HEALTH_RULES = [
   },
 ];
 
+// Cobertura de dados: não equivale a aprovação mecânica nem a regras executadas.
+function systemCoverage(readings, fuelType, quality) {
+  const definitions = [
+    ["refrigeracao", "Refrigeração", ["coolant", "rpm", "speed"]],
+    ["eletrico", "Sistema elétrico", ["voltage", "rpm"]],
+    ["admissao", "Admissão", ["maf", "rpm", "engineLoad", "intake", "ambientTemp"]],
+    ["eficiencia", "Eficiência", ["speed", "engineLoad"]],
+  ];
+  if (TripMetrics.isDiesel(fuelType)) {
+    definitions.push(["turbo", "Sobrealimentação", ["map", "baro", "rpm", "engineLoad"]],
+      ["dpf", "Filtro de partículas", ["dpfDiffPressure", "maf", "rpm", "coolant"]]);
+  } else if (isGasoline(fuelType)) {
+    definitions.push(["mistura", "Mistura de combustível", ["stft", "ltft", "coolant", "rpm"]]);
+  } else {
+    definitions.push(["motorizacao", "Sistemas específicos da motorização", []]);
+  }
+  return definitions.map(([id, nome, campos]) => {
+    const valid = readings.filter((r) => campos.length && campos.every((field) => numeric(r, field) !== null));
+    const fraction = readings.length ? valid.length / readings.length : 0;
+    const sufficient = quality.estado === "suficiente" && fraction >= 0.6 && valid.length >= 2;
+    return { id, nome, estado: sufficient ? "dados_disponiveis" : "desconhecido",
+      cobertura: fraction, camposEmFalta: campos.filter((field) => !readings.some((r) => numeric(r, field) !== null)) };
+  });
+}
+
 function analyzeTrip(readings, options = {}) {
   const sorted = (readings || [])
     .filter((reading) => Number.isFinite(Number(reading?.timestamp)))
@@ -390,6 +415,7 @@ function analyzeTrip(readings, options = {}) {
   const summary = TripMetrics.summarize(state);
   const profile = summary.obdProfile || {};
   const quality = summary.qualidadeDados;
+  const sistemas = systemCoverage(sorted, fuelType, quality);
   const baselines = options.baselines || {};
   const diesel = TripMetrics.isDiesel(fuelType);
   const gasoline = isGasoline(fuelType);
@@ -420,6 +446,7 @@ function analyzeTrip(readings, options = {}) {
   if (quality.estado !== "suficiente") {
     return {
       estado: "dados_insuficientes",
+      sistemas,
       qualidadeDados: quality,
       achados: [],
       aprendizagem: [],
@@ -906,10 +933,13 @@ function analyzeTrip(readings, options = {}) {
       ? "verificar"
       : selectedFindings.some((finding) => finding.severidade === "atencao")
         ? "a_vigiar"
-        : "normal";
+        : sistemas.some((system) => system.estado === "desconhecido")
+          ? "cobertura_parcial"
+          : "normal";
 
   return {
     estado,
+    sistemas,
     qualidadeDados: quality,
     achados: selectedFindings,
     aprendizagem: learning,

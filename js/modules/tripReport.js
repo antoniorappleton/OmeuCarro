@@ -723,7 +723,8 @@
 
   function healthLabel(state) {
     const labels = {
-      normal: "Sem alerta",
+      normal: "Sem alertas nos dados analisados",
+      cobertura_parcial: "Cobertura parcial",
       verificar: "Verificar",
       a_vigiar: "A vigiar",
       indisponivel: "Indisponível",

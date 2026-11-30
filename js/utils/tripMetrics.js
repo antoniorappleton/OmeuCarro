@@ -20,7 +20,7 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.TripMetrics = api;
 })(typeof self !== "undefined" ? self : this, function () {
-  const VERSION = 3;
+  const VERSION = 4;
 
   const GAP_MAX_S = 120; // intervalos maiores = falha de ligação; não integra
   const MOVING_KMH = 3; // abaixo disto o carro está parado
@@ -68,6 +68,7 @@
       intervalHistogram: Array(122).fill(0),
       obdProfile: {},
       lastSpeed: null,
+      missingSpeed: false,
       lastHarshTs: 0,
 
       distCalcKm: 0,
@@ -174,7 +175,9 @@
       if (num(p[field]) !== null) s.obdProfile[field] = true;
     }
 
-    const speed = Math.max(0, num(p.speed) || 0);
+    const rawSpeed = num(p.speed);
+    const speed = rawSpeed !== null && rawSpeed >= 0 ? rawSpeed : null;
+    if (speed === null) s.missingSpeed = true;
     const rpm = num(p.rpm);
     const coolant = num(p.coolant);
     const volt = num(p.voltage);
@@ -218,14 +221,15 @@
       else s.qualityCoveredSec += dt;
 
       if (dt <= GAP_MAX_S) {
-        const prevSpeed = s.lastSpeed ?? speed;
-        s.distCalcKm += (((prevSpeed + speed) / 2) * dt) / 3600;
+        if (s.lastSpeed !== null && speed !== null) {
+          s.distCalcKm += (((s.lastSpeed + speed) / 2) * dt) / 3600;
+        }
 
         const engineOn = (rpm !== null && rpm > 300) || speed > 0;
         if (engineOn) {
           s.engineSec += dt;
           if (speed >= MOVING_KMH) s.movingSec += dt;
-          else s.idleSec += dt;
+          else if (speed !== null) s.idleSec += dt;
           if (rpm !== null) s.rpmSum += rpm * dt;
           if (rpm !== null && rpm > HIGH_RPM) s.highRpmSec += dt;
           if (speed > OVERSPEED_KMH) s.overspeedSec += dt;
@@ -250,7 +254,7 @@
           s.warmupSec = (ts - s.firstTs) / 1000;
         }
 
-        if (dt >= 0.5 && dt <= HARSH_MAX_DT_S && s.lastSpeed !== null) {
+        if (dt >= 0.5 && dt <= HARSH_MAX_DT_S && s.lastSpeed !== null && speed !== null) {
           const accel = (speed - s.lastSpeed) / dt;
           if (ts - s.lastHarshTs > HARSH_COOLDOWN_MS) {
             if (accel >= HARSH_ACCEL) {
@@ -338,7 +342,7 @@
   // Score 0–100: começa em 100 e desconta por hábitos que gastam combustível
   // ou desgastam o carro. Só é calculado com pelo menos 1 min em movimento.
   function computeScore(s, distanceKm) {
-    if (s.movingSec < 60) return { score: null, penalties: {} };
+    if (s.missingSpeed || s.movingSec < 60) return { score: null, penalties: {} };
     const per100km = (n) => (distanceKm > 1 ? (n / distanceKm) * 100 : n * 10);
     const pen = {
       aceleracoes: Math.min(25, per100km(s.harshAccel) * 1.5),
@@ -362,7 +366,7 @@
     const price = num(opts.pricePerLiter);
 
     const useTorqueDist = s.torqueDistKm > 0.1;
-    const distanceKm = useTorqueDist ? s.torqueDistKm : s.distCalcKm;
+    const distanceKm = useTorqueDist ? s.torqueDistKm : s.missingSpeed ? null : s.distCalcKm;
     const durationMin =
       s.firstTs !== null && s.lastTs !== null ? (s.lastTs - s.firstTs) / 60000 : 0;
 
@@ -391,14 +395,14 @@
 
     return {
       distanceKm: round(distanceKm, 2),
-      distanceSource: useTorqueDist ? "torque" : "velocidade",
+      distanceSource: useTorqueDist ? "torque" : distanceKm === null ? null : "velocidade",
       durationMin: round(durationMin, 1),
-      avgSpeed: durationMin > 0 ? round(distanceKm / (durationMin / 60), 1) : null,
-      avgMovingSpeed: s.movingSec > 30 ? round(s.distCalcKm / (s.movingSec / 3600), 1) : null,
-      maxSpeed: round(s.maxSpeed, 0),
-      movingMin: round(s.movingSec / 60, 1),
-      idleMin: round(s.idleSec / 60, 1),
-      idlePct: s.engineSec > 0 ? round((s.idleSec / s.engineSec) * 100, 0) : null,
+      avgSpeed: durationMin > 0 && distanceKm !== null ? round(distanceKm / (durationMin / 60), 1) : null,
+      avgMovingSpeed: !s.missingSpeed && s.movingSec > 30 ? round(s.distCalcKm / (s.movingSec / 3600), 1) : null,
+      maxSpeed: s.obdProfile.speed ? round(s.maxSpeed, 0) : null,
+      movingMin: s.missingSpeed ? null : round(s.movingSec / 60, 1),
+      idleMin: s.missingSpeed ? null : round(s.idleSec / 60, 1),
+      idlePct: !s.missingSpeed && s.engineSec > 0 ? round((s.idleSec / s.engineSec) * 100, 0) : null,
       avgRpm: s.engineSec > 0 && s.rpmSum > 0 ? round(s.rpmSum / s.engineSec, 0) : null,
       maxRpm: round(s.maxRpm, 0),
       highRpmPct: s.movingSec > 0 ? round((s.highRpmSec / s.movingSec) * 100, 0) : null,
@@ -428,13 +432,13 @@
   // Campos que vão para o documento da viagem (compatíveis com o formato antigo).
   function toTripFields(sum) {
     return {
-      distancia: sum.distanceKm || 0,
+      distancia: sum.distanceKm,
       duracao: Math.round(sum.durationMin || 0),
-      velocidadeMedia: sum.avgSpeed || 0,
-      consumoMedio: sum.l100 || 0,
+      velocidadeMedia: sum.avgSpeed,
+      consumoMedio: sum.l100,
       consumoFonte: sum.fuelSource || null,
       litrosEstimados: sum.liters,
-      custoEstimado: sum.cost || 0,
+      custoEstimado: sum.cost,
       score: sum.score,
       calcVersion: VERSION,
       qualidadeDados: sum.qualidadeDados,

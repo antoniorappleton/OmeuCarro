@@ -264,7 +264,7 @@ test("limita achados a três e não converte valores ausentes em zero", () => {
     makeReadings(90, 2, () => ({ voltage: null, dpfDiffPressure: null })),
     { fuelType: "Diesel" },
   );
-  assert.equal(absent.estado, "normal");
+  assert.equal(absent.estado, "cobertura_parcial");
   assert.equal(absent.metrics.dpfPressurePerMaf, null);
 });
 
@@ -447,4 +447,28 @@ test("fuel trims só gasolina quente e exigem persistência antes do aviso", () 
     brief.achados.some((finding) => finding.ruleId === "FUEL_TRIM"),
     false,
   );
+});
+
+
+test("temperatura isolada não certifica saúde global", () => {
+  const readings = Array.from({ length: 61 }, (_, i) => ({ timestamp: T0 + i * 2000, parsed: { coolant: 90 } }));
+  const result = analyzeTrip(readings);
+  assert.equal(result.estado, "cobertura_parcial");
+  assert.equal(result.qualidadeDados.estado, "suficiente");
+  assert.ok(result.sistemas.every((system) => system.estado === "desconhecido"));
+});
+
+test("cobertura exige campos simultâneos e não apenas uma observação", () => {
+  const result = analyzeTrip(makeReadings(120, 2, (second) => ({
+    voltage: second === 0 ? 14 : null,
+  })), { fuelType: "Gasolina" });
+  assert.equal(result.sistemas.find((s) => s.id === "eletrico").estado, "desconhecido");
+  assert.equal(result.sistemas.find((s) => s.id === "refrigeracao").estado, "dados_disponiveis");
+  assert.equal(result.sistemas.find((s) => s.id === "mistura").estado, "desconhecido");
+});
+
+test("dados insuficientes deixam todos os sistemas desconhecidos", () => {
+  const result = analyzeTrip(makeReadings(120, 30, () => ({})), { fuelType: "Diesel" });
+  assert.equal(result.estado, "dados_insuficientes");
+  assert.ok(result.sistemas.every((s) => s.estado === "desconhecido"));
 });
