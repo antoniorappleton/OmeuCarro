@@ -48,8 +48,15 @@ object Pids {
         // --- Lentos: de N em N ciclos, com validade limitada ---
         PidDef(0x05, "coolant", "Temp. motor", "°C", 1, torqueCode = "k5", everyCycles = 4, maxAgeMs = 15_000) { it[0] - 40.0 },
         PidDef(0x0F, "intake", "Temp. admissão", "°C", 1, torqueCode = "kf", everyCycles = 4, maxAgeMs = 15_000) { it[0] - 40.0 },
+        PidDef(0x23, "railPressureKpa", "Pressão da rampa", "kPa", 2, torqueCode = "k23", everyCycles = 4, maxAgeMs = 15_000) {
+            10.0 * (it[0] * 256 + it[1])
+        },
         PidDef(0x2C, "egrCmd", "EGR comandada", "%", 1, torqueCode = "k2c", everyCycles = 4, maxAgeMs = 15_000) { pct(it[0]) },
         PidDef(0x2D, "egrErr", "Erro da EGR", "%", 1, torqueCode = "k2d", everyCycles = 4, maxAgeMs = 15_000) { trim(it[0]) },
+        PidDef(0x78, "egt", "Temp. gases de escape (sensor 1)", "°C", 9, torqueCode = "k78", everyCycles = 4, maxAgeMs = 15_000) {
+            // Byte A indica os sensores disponíveis; B/C são a temperatura do sensor 1.
+            if (it[0] and 0x01 == 0) null else (it[1] * 256 + it[2]) / 10.0 - 40.0
+        },
         PidDef(0x7A, "dpf", "DPF pressão diferencial", "kPa", 3, torqueCode = "k7a", everyCycles = 4, maxAgeMs = 15_000) {
             // Byte A = bits de suporte; bit 0 = pressão diferencial disponível.
             if (it[0] and 0x01 == 0) null else signed16(it[1], it[2]) / 100.0
@@ -92,6 +99,7 @@ object Pids {
         0x46 to "Temp. exterior",
         0x49 to "Posição pedal acelerador",
         0x5E to "Caudal combustível",
+        0x78 to "Temp. gases de escape",
         0x7A to "DPF banco 1",
         0xA6 to "Odómetro",
     )

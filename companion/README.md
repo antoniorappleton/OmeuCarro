@@ -22,9 +22,10 @@ Objetivo: provar que o telemóvel fala com o adaptador ELM327 "OBDII" e descobri
 - RPM, velocidade e temperatura coerentes com o Torque.
 
 ## Enviar diretamente para a L100 (sem o Torque Pro)
-A app já sabe falar com o mesmo endpoint que o Torque Pro usa no "Upload to
-webserver" (`uploadTorqueData`, em `functions/torque.js`) — não é precisa
-nenhuma alteração ao backend nem à página "Viagem ao Vivo" da L100.
+A app envia dados para o mesmo endpoint que o Torque Pro usa no "Upload to
+webserver" (`uploadTorqueData`, em `functions/torque.js`). Os campos que não
+existiam no parser da L100 (como pressão da rampa `k23`) exigem que o backend e
+a página "Viagem ao Vivo" estejam atualizados em conjunto com esta versão da app.
 
 1. Abrir o ecrã da app → no cartão **"Enviar para a L100 (sem Torque)"**:
    - **Vehicle ID**: o id que aparece no URL quando abres o veículo na L100
@@ -39,8 +40,9 @@ nenhuma alteração ao backend nem à página "Viagem ao Vivo" da L100.
    cada 2s, só os que o carro suportar (ver `Pids.LIVE` → `torqueCode`):
    - em todos os ciclos: velocidade, RPM, carga, MAF, MAP, acelerador,
      correções de combustível STFT/LTFT;
-   - de 4 em 4 ciclos (válidos 15 s): temp. motor, temp. admissão, EGR
-     comandada/erro, pressão diferencial do DPF;
+   - de 4 em 4 ciclos (válidos 15 s): temp. motor/admissão, pressão da rampa
+     (`k23`), EGR comandada/erro, EGT do primeiro sensor disponível (`k78`) e
+     pressão diferencial do DPF;
    - de 20 em 20 ciclos (válidos 60 s): nível de combustível, temp. exterior,
      pressão atmosférica, odómetro;
    - tensão (`ATRV`) em todos os ciclos.
@@ -48,6 +50,11 @@ nenhuma alteração ao backend nem à página "Viagem ao Vivo" da L100.
    5 vezes seguidas fica 30 s em pausa. O `time` enviado é o instante da
    leitura da velocidade, não o do envio. O estado do envio aparece por
    baixo do endpoint.
+
+   Os PIDs `k23` e `k78` são standard Mode 01 e só são consultados quando a ECU
+   os anuncia como suportados. A leitura de EGT requer a resposta completa e o
+   bit de disponibilidade do sensor 1; não são usados PIDs Renault personalizados.
+   Os dados de pressão/EGT são observações, não um diagnóstico por si só.
 4. Confirmar na L100: Veículo → **Viagem ao Vivo** deve atualizar ao vivo,
    tal como já acontecia com o Torque.
 

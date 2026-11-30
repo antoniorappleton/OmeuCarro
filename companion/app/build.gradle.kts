@@ -12,8 +12,8 @@ android {
         applicationId = "pt.appleton.l100companion"
         minSdk = 28
         targetSdk = 34
-        versionCode = 4
-        versionName = "0.0.4-p0"
+        versionCode = 5
+        versionName = "0.0.5-p0"
     }
 
     buildTypes {
@@ -44,4 +44,5 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    testImplementation("junit:junit:4.13.2")
 }
