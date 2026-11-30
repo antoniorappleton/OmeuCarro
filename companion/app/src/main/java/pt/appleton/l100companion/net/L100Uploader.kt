@@ -2,6 +2,7 @@ package pt.appleton.l100companion.net
 
 import android.content.Context
 import android.net.Uri
+import pt.appleton.l100companion.obd.Pids
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -27,6 +28,7 @@ class L100Uploader(private val prefs: L100UploadPrefs) {
      * @param voltage tensão lida via `ATRV` (não é um PID do modo 01, por isso vem à parte).
      * @param sessionId identificador estável desta ligação; o backend usa-o para deduplicar
      *   leituras e para a lógica de odómetro incremental.
+     * @param sampleAtMs instante (epoch ms) em que a velocidade deste ciclo foi lida.
      *
      * Chamar sempre em background (IO) — faz uma ligação de rede bloqueante.
      */
@@ -34,6 +36,7 @@ class L100Uploader(private val prefs: L100UploadPrefs) {
         values: Map<String, Double?>,
         voltage: Double?,
         sessionId: String,
+        sampleAtMs: Long,
     ): Result {
         val vehicleId = prefs.vehicleId.trim()
         val key = prefs.uploadKey.trim()
@@ -47,22 +50,17 @@ class L100Uploader(private val prefs: L100UploadPrefs) {
         params["key"] = key
         params["session"] = sessionId
         params["id"] = "l100companion"
-        params["time"] = System.currentTimeMillis().toString()
+        // Momento em que as leituras foram feitas (não o do envio, que pode vir atrasado).
+        params["time"] = sampleAtMs.toString()
 
-        // Mapeia a chave local (Pids.kt) para o código curto que functions/torque.js
-        // já sabe interpretar (DEFAULT_PIDS). Sem isto o backend não reconhece o valor.
-        fun put(localKey: String, pidCode: String) {
-            values[localKey]?.let { params[pidCode] = it.toString() }
+        // Mapeia a chave local para o código curto que functions/torqueParser.js já sabe
+        // interpretar (DEFAULT_PIDS), definido em Pids.LIVE. Valores ausentes não são
+        // enviados: o backend distingue "sem leitura" de zero.
+        for (def in Pids.LIVE) {
+            val code = def.torqueCode ?: continue
+            values[def.key]?.takeIf { it.isFinite() }?.let { params[code] = it.toString() }
         }
-        put("rpm", "kc")
-        put("speed", "kd")
-        put("coolant", "k5")
-        put("load", "k4")
-        put("maf", "k10")
-        put("intake", "kf")
-        put("fuel", "k2f")
-        put("odometer", "a6")
-        voltage?.let { params["k42"] = it.toString() }
+        voltage?.takeIf { it.isFinite() }?.let { params["k42"] = it.toString() }
 
         if (params.keys.none { it !in setOf("vehicleId", "key", "session", "id", "time") }) {
             return Result.Skipped("Sem valores para enviar")

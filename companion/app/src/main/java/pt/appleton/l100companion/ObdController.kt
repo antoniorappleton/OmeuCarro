@@ -67,6 +67,10 @@ data class UiState(
 class ObdController private constructor(private val app: Application) {
 
     companion object {
+        /** Falhas seguidas (timeout ou NO DATA) antes de pôr um PID em pausa. */
+        private const val MISS_LIMIT = 5
+        private const val MISS_BACKOFF_MS = 30_000L
+
         @Volatile private var instance: ObdController? = null
         fun get(app: Application): ObdController =
             instance ?: synchronized(this) { instance ?: ObdController(app).also { instance = it } }
@@ -237,23 +241,67 @@ class ObdController private constructor(private val app: Application) {
         poll(c)
     }
 
-    /** Ciclo de leitura. Lança exceção quando a ligação se perde, para o ciclo de religação tratar. */
+    /** Última leitura válida de um PID lento e quando foi obtida (relógio de parede). */
+    private class Sample(val value: Double, val atMs: Long)
+
+    /**
+     * Ciclo de leitura. Lança exceção quando a ligação se perde, para o ciclo de religação tratar.
+     *
+     * Frequência adaptativa: os PIDs rápidos (velocidade, RPM, carga, …) são lidos em todos os
+     * ciclos; os lentos (temperaturas, nível, odómetro, …) de N em N ciclos, e o último valor
+     * válido só é enviado enquanto não passar de [PidDef.maxAgeMs]. Um PID rápido sem resposta
+     * neste ciclo fica ausente (o backend trata a falta), nunca é repetido nem posto a zero.
+     * Um PID que falha [MISS_LIMIT] vezes seguidas fica em pausa [MISS_BACKOFF_MS] para não
+     * atrasar a leitura da velocidade com timeouts sucessivos.
+     */
     private suspend fun poll(c: Elm327Client) {
         var failures = 0
+        var cycle = 0L
+        val lastGood = HashMap<String, Sample>()
+        val missStreak = HashMap<Int, Int>()
+        val pausedUntil = HashMap<Int, Long>()
         while (coroutineContext.isActive) {
             val started = SystemClock.elapsedRealtime()
             val values = linkedMapOf<String, Double?>()
             val shown = mutableListOf<LiveValue>()
+            var sampleAt = System.currentTimeMillis()
+            cycle++
 
-            for (def in livePids) {
-                val v = try {
-                    c.readPid(def.pid)?.takeIf { it.size >= def.bytes }?.let(def.decode)
-                        .also { failures = 0 }
-                } catch (e: ElmTimeoutException) {
-                    failures++; null
-                } catch (e: IOException) {
-                    log("Ligação perdida: ${e.message}")
-                    throw e
+            for ((index, def) in livePids.withIndex()) {
+                val slow = def.everyCycles > 1
+                val now = System.currentTimeMillis()
+                val due = !slow || (cycle + index) % def.everyCycles == 0L
+                val paused = (pausedUntil[def.pid] ?: 0L) > now
+                var v: Double? = null
+                if (due && !paused) {
+                    v = try {
+                        c.readPid(def.pid)?.takeIf { it.size >= def.bytes }?.let(def.decode)
+                            .also { failures = 0 }
+                    } catch (e: ElmTimeoutException) {
+                        failures++; null
+                    } catch (e: IOException) {
+                        log("Ligação perdida: ${e.message}")
+                        throw e
+                    }
+                    if (v != null) {
+                        lastGood[def.key] = Sample(v, System.currentTimeMillis())
+                        missStreak.remove(def.pid)
+                    } else {
+                        val misses = (missStreak[def.pid] ?: 0) + 1
+                        missStreak[def.pid] = misses
+                        if (misses >= MISS_LIMIT) {
+                            missStreak.remove(def.pid)
+                            pausedUntil[def.pid] = now + MISS_BACKOFF_MS
+                            log("PID %02X (%s) sem resposta %d vezes seguidas — pausa de %ds"
+                                .format(Locale.ROOT, def.pid, def.label, misses, MISS_BACKOFF_MS / 1000))
+                        }
+                    }
+                }
+                if (def.key == "speed") sampleAt = System.currentTimeMillis()
+                if (slow) {
+                    v = lastGood[def.key]
+                        ?.takeIf { System.currentTimeMillis() - it.atMs <= def.maxAgeMs }
+                        ?.value
                 }
                 values[def.key] = v
                 shown += LiveValue(def.label, v?.let { "%.1f %s".format(Locale.ROOT, it, def.unit) } ?: "—")
@@ -277,12 +325,12 @@ class ObdController private constructor(private val app: Application) {
                 failures = 0
             }
 
-            runCatching { csv?.row(System.currentTimeMillis(), values) }
+            runCatching { csv?.row(sampleAt, values) }
             _state.update {
                 it.copy(live = shown, samples = if (csv != null) it.samples + 1 else it.samples)
             }
 
-            maybeUploadToL100(values, volts)
+            maybeUploadToL100(values, volts, sampleAt)
 
             val elapsed = SystemClock.elapsedRealtime() - started
             delay((500 - elapsed).coerceAtLeast(0))
@@ -295,7 +343,7 @@ class ObdController private constructor(private val app: Application) {
      * esgotar os pedidos simultâneos / escritas no Firestore. Corre em Dispatchers.IO,
      * chamado a partir de [poll].
      */
-    private fun maybeUploadToL100(values: Map<String, Double?>, voltage: Double?) {
+    private fun maybeUploadToL100(values: Map<String, Double?>, voltage: Double?, sampleAt: Long) {
         if (!_state.value.uploadEnabled) return
         val now = SystemClock.elapsedRealtime()
         if (now - lastUploadAt < 2000) return
@@ -304,7 +352,7 @@ class ObdController private constructor(private val app: Application) {
         // Pedido de rede num coroutine próprio: não atrasa o ciclo de 500ms de leitura de PIDs
         // mesmo que a ligação esteja lenta (timeout interno de 5s no L100Uploader).
         scope.launch(Dispatchers.IO) {
-            when (val result = uploader.upload(values, voltage, uploadSessionId)) {
+            when (val result = uploader.upload(values, voltage, uploadSessionId, sampleAt)) {
                 is L100Uploader.Result.Ok -> {
                     _state.update { it.copy(uploadStatus = "Enviado às %tT".format(Locale.ROOT, System.currentTimeMillis())) }
                 }

@@ -36,9 +36,18 @@ nenhuma alteração ao backend nem à página "Viagem ao Vivo" da L100.
      `us-central1`); só mudar se o projeto tiver outra região.
 2. Ligar o interruptor. Só tem efeito depois de **Ligar** ao adaptador.
 3. Ligar ao OBDII como habitualmente. Os valores são enviados no máximo a
-   cada 2s (RPM, velocidade, temp. motor, carga do motor, MAF, temp.
-   admissão, nível de combustível, odómetro, tensão — os que o carro
-   suportar). O estado do envio aparece por baixo do endpoint.
+   cada 2s, só os que o carro suportar (ver `Pids.LIVE` → `torqueCode`):
+   - em todos os ciclos: velocidade, RPM, carga, MAF, MAP, acelerador,
+     correções de combustível STFT/LTFT;
+   - de 4 em 4 ciclos (válidos 15 s): temp. motor, temp. admissão, EGR
+     comandada/erro, pressão diferencial do DPF;
+   - de 20 em 20 ciclos (válidos 60 s): nível de combustível, temp. exterior,
+     pressão atmosférica, odómetro;
+   - tensão (`ATRV`) em todos os ciclos.
+   Um valor sem resposta não é enviado (nunca como zero); um PID que falha
+   5 vezes seguidas fica 30 s em pausa. O `time` enviado é o instante da
+   leitura da velocidade, não o do envio. O estado do envio aparece por
+   baixo do endpoint.
 4. Confirmar na L100: Veículo → **Viagem ao Vivo** deve atualizar ao vivo,
    tal como já acontecia com o Torque.
 
