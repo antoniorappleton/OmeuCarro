@@ -2273,7 +2273,7 @@ document.addEventListener("DOMContentLoaded", () => {
           MAF_DRIFT: "Desvio do caudal de ar",
           HIGH_LOAD_CRUISE: "Carga elevada em velocidade de cruzeiro",
           DPF_PRESSURE: "Pressão diferencial do DPF",
-          BATTERY_REST: "Tensão da bateria em repouso",
+          BATTERY_REST: "Tensão da bateria antes do arranque",
           CRANK_DIP: "Queda de tensão no arranque",
           FUEL_TRIM: "Correções de combustível",
         };
@@ -2311,6 +2311,15 @@ document.addEventListener("DOMContentLoaded", () => {
         const learningMarkup = (diagnostic?.aprendizagem || [])
           .map((item) => `<p class="ts-note">${escapeHtml(item.mensagem || "A aprender o seu carro (0/5 viagens válidas).")}</p>`)
           .join("");
+        const sensorMetrics = diagnostic?.metrics || {};
+        const sensorValues = [];
+        if (sensorMetrics.egtMedianC !== null && sensorMetrics.egtMedianC !== undefined)
+          sensorValues.push(`EGT mediana/máx.: ${nf(sensorMetrics.egtMedianC, 0)}/${nf(sensorMetrics.egtMaxC, 0)} °C`);
+        if (sensorMetrics.railPressureMedianKpa !== null && sensorMetrics.railPressureMedianKpa !== undefined)
+          sensorValues.push(`Pressão da rampa mediana: ${nf(sensorMetrics.railPressureMedianKpa / 100, 0)} bar`);
+        const sensorMetricsMarkup = sensorValues.length
+          ? `<p class="ts-note">Sensores adicionais: ${escapeHtml(sensorValues.join(" · "))}. Valores observados; não são, por si só, um diagnóstico.</p>`
+          : "";
 
         return `<section class="ts-health">
           <div class="ts-health-heading ts-health--${state.className}">
@@ -2319,6 +2328,7 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>
           ${qualityLabel ? `<span class="ts-quality">${escapeHtml(qualityLabel)}</span>` : ""}
           ${findings.length ? `<ul class="ts-health-list">${findingMarkup}</ul>` : ""}
+          ${sensorMetricsMarkup}
           ${coverageMarkup}
           ${learningMarkup}
         </section>`;
@@ -3217,6 +3227,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const descriptions = {
           P0470: {
             descricao: "Circuito do sensor de pressão de escape",
+            relacionado: "DPF_PRESSURE",
+          },
+          P0471: {
+            descricao: "Sensor de pressão de escape (pressão diferencial do DPF) — valores fora da gama/desempenho",
             relacionado: "DPF_PRESSURE",
           },
         };

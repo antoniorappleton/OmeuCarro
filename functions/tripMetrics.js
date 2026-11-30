@@ -36,7 +36,7 @@
     "l100", "tripDistance", "tripL100", "fuelUsedTrip", "avgSpeedMoving",
     "torqueNm", "hpWheels", "fuelLevel", "fuelRemainingPct",
     "distanceToEmptyKm", "boost", "map", "baro", "ambientTemp", "throttle",
-    "egrCmd", "egrErr", "dpfDiffPressure", "egt", "stft", "ltft",
+    "egrCmd", "egrErr", "dpfDiffPressure", "egt", "railPressureKpa", "stft", "ltft",
   ]);
   const WARM_COOLANT_C = 70;
   // Eventos bruscos (km/h por segundo). 11 km/h/s ≈ 0,31 g; 13 km/h/s ≈ 0,37 g
@@ -179,6 +179,7 @@
       "egrErr",
       "dpfDiffPressure",
       "egt",
+      "railPressureKpa",
       "stft",
       "ltft",
     ]) {

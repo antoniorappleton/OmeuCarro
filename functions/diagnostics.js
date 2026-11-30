@@ -29,16 +29,16 @@ const ALERT_RULES = [
     appliesTo: "todos",
     requires: ["voltage", "rpm"],
     gate: (_p, context) => context.engineRunningForS > 60,
-    evaluate: (p) => p.voltage < 12.6,
-    exit: (p) => p.voltage >= 13.2 || p.rpm <= 500,
+    evaluate: (p) => p.voltage <= 11.7,
+    exit: (p) => p.voltage >= 12 || p.rpm <= 500,
     minDurationS: 60,
-    hysteresis: { enter: 12.6, exit: 13.2 },
+    hysteresis: { enter: 11.7, exit: 12 },
     severity: "critical",
     cooldownMin: 30,
     realtime: true,
-    title: "Alerta: sistema de carga",
+    title: "Alerta: tensão muito baixa",
     message: (_value, vehicleName) =>
-      `${vehicleName}: tensão baixa com o motor em funcionamento. Possível falha do alternador ou da correia; recomenda-se verificar.`,
+      `${vehicleName}: tensão de 11,7 V ou menos durante funcionamento contínuo do motor. Pode indicar bateria muito descarregada ou problema no sistema de carga; recomenda-se verificar.`,
   },
   {
     id: "OVERVOLTAGE",
@@ -390,7 +390,9 @@ function systemCoverage(readings, fuelType, quality) {
   ];
   if (TripMetrics.isDiesel(fuelType)) {
     definitions.push(["turbo", "Sobrealimentação", ["map", "baro", "rpm", "engineLoad"]],
-      ["dpf", "Filtro de partículas", ["dpfDiffPressure", "maf", "rpm", "coolant"]]);
+      ["dpf", "Filtro de partículas", ["dpfDiffPressure", "maf", "rpm", "coolant"]],
+      ["escape", "Temperatura de escape", ["egt", "rpm", "coolant"]],
+      ["injecao", "Pressão da rampa", ["railPressureKpa", "rpm"]]);
   } else if (isGasoline(fuelType)) {
     definitions.push(["mistura", "Mistura de combustível", ["stft", "ltft", "coolant", "rpm"]]);
   } else {
@@ -437,6 +439,13 @@ function analyzeTrip(readings, options = {}) {
       .filter(predicate)
       .map((reading) => numeric(reading, field))
       .filter((value) => value !== null);
+  const egtValues = values("egt");
+  const railPressureValues = values("railPressureKpa");
+  const sensorMetrics = {
+    egtMedianC: median(egtValues),
+    egtMaxC: egtValues.length ? Math.max(...egtValues) : null,
+    railPressureMedianKpa: median(railPressureValues),
+  };
   const ambient = medianOf(sorted, (r) => numeric(r, "ambientTemp"));
   const hotEngineMinutes = longestDuration(
     sorted,
@@ -450,7 +459,7 @@ function analyzeTrip(readings, options = {}) {
       qualidadeDados: quality,
       achados: [],
       aprendizagem: [],
-      metrics: { motorQuenteMin: hotEngineMinutes },
+      metrics: { motorQuenteMin: hotEngineMinutes, ...sensorMetrics },
       summary,
     };
   }
@@ -774,16 +783,16 @@ function analyzeTrip(readings, options = {}) {
       : [];
   const restVoltage = median(restingVoltages);
   const restFinding =
-    restVoltage !== null && restVoltage < 12.2
+    restVoltage !== null && restVoltage < 12.1
       ? makeFinding(
           "BATTERY_REST",
-          restVoltage < 12 ? "critico" : "atencao",
+          "atencao",
           restVoltage,
-          restVoltage < 12 ? "≥ 12,0 V" : "≥ 12,2 V",
-          ["Bateria descarregada ou degradada", "consumo parasita"],
-          "Recomenda-se verificar a bateria e o sistema de carga.",
+          "≥ 12,1 V após várias horas desligado",
+          ["Carga baixa da bateria", "bateria envelhecida"],
+          "Esta leitura pré-arranque não confirma várias horas de repouso. Repete a medição após o carro estar desligado durante várias horas; se for necessária substituição, segue a especificação do fabricante (EFB/AGM quando equipado com Start & Stop).",
           0,
-          confidence,
+          "baixa",
         )
       : null;
 
@@ -925,7 +934,16 @@ function analyzeTrip(readings, options = {}) {
       confidenceOrder[a.confianca] - confidenceOrder[b.confianca],
   );
   const selectedFindings = visibleFindings.slice(0, 3);
-  const diagnosticFields = ["coolant", "voltage", "maf", "map", "dpfDiffPressure", "stft"];
+  const diagnosticFields = [
+    "coolant",
+    "voltage",
+    "maf",
+    "map",
+    "dpfDiffPressure",
+    "egt",
+    "railPressureKpa",
+    "stft",
+  ];
   const available = diagnosticFields.some((field) => profile[field]);
   const estado = !available
     ? "indisponivel"
@@ -951,6 +969,7 @@ function analyzeTrip(readings, options = {}) {
       dpfPressurePerMaf: dpfNormalized,
       ambienteC: ambient,
       motorQuenteMin: hotEngineMinutes,
+      ...sensorMetrics,
     },
     summary,
   };

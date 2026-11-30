@@ -8,21 +8,21 @@
     />
     <title>Viagem ao Vivo – L100</title>
 
-    <link rel="stylesheet" href="../css/style.css?v=39" />
-    <link rel="stylesheet" href="../css/trip-live.css?v=39" />
+    <link rel="stylesheet" href="../css/style.css?v=40" />
+    <link rel="stylesheet" href="../css/trip-live.css?v=40" />
 
     <!-- Firebase v9 (compat) -->
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js?v=39"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js?v=39"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js?v=39"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-functions-compat.js?v=39"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js?v=40"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js?v=40"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js?v=40"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-functions-compat.js?v=40"></script>
 
-    <script defer src="../js/core/firebase-config.js?v=39"></script>
-    <script defer src="../js/core/auth.js?v=39"></script>
-    <script defer src="../js/core/firestore.js?v=39"></script>
-    <script defer src="../js/modules/analytics.js?v=39"></script>
-    <script defer src="../js/utils/tripMetrics.js?v=39"></script>
-    <script defer src="../js/modules/tripLive.js?v=39"></script>
+    <script defer src="../js/core/firebase-config.js?v=40"></script>
+    <script defer src="../js/core/auth.js?v=40"></script>
+    <script defer src="../js/core/firestore.js?v=40"></script>
+    <script defer src="../js/modules/analytics.js?v=40"></script>
+    <script defer src="../js/utils/tripMetrics.js?v=40"></script>
+    <script defer src="../js/modules/tripLive.js?v=40"></script>
   </head>
 
   <body class="trip-live-page" data-page="trip-live">
@@ -148,6 +148,34 @@
           Nível depósito
         </span>
         <span class="trip-live-tile-value" id="tile-fuellevel">-- <span class="unit">%</span></span>
+      </div>
+    </section>
+
+    <h2 class="trip-live-section-title hidden-field" id="engine-diag-title">Diagnóstico do motor</h2>
+    <section class="trip-live-grid hidden-field" id="engine-diag-grid">
+      <div class="trip-live-tile hidden-field" id="tile-load-wrap">
+        <span class="trip-live-tile-label">Carga do motor</span>
+        <span class="trip-live-tile-value" id="tile-load">-- <span class="unit">%</span></span>
+      </div>
+      <div class="trip-live-tile hidden-field" id="tile-map-wrap">
+        <span class="trip-live-tile-label">Pressão MAP</span>
+        <span class="trip-live-tile-value" id="tile-map">-- <span class="unit">kPa</span></span>
+      </div>
+      <div class="trip-live-tile hidden-field" id="tile-maf-wrap">
+        <span class="trip-live-tile-label">Caudal MAF</span>
+        <span class="trip-live-tile-value" id="tile-maf">-- <span class="unit">g/s</span></span>
+      </div>
+      <div class="trip-live-tile hidden-field" id="tile-egt-wrap">
+        <span class="trip-live-tile-label">Temperatura de escape</span>
+        <span class="trip-live-tile-value" id="tile-egt">-- <span class="unit">°C</span></span>
+      </div>
+      <div class="trip-live-tile hidden-field" id="tile-railpressure-wrap">
+        <span class="trip-live-tile-label">Pressão da rampa</span>
+        <span class="trip-live-tile-value" id="tile-railpressure">-- <span class="unit">bar</span></span>
+      </div>
+      <div class="trip-live-tile hidden-field" id="tile-egr-wrap">
+        <span class="trip-live-tile-label">EGR comandada</span>
+        <span class="trip-live-tile-value" id="tile-egr">-- <span class="unit">%</span></span>
       </div>
     </section>
 

@@ -69,3 +69,9 @@ test("reconhece os códigos enviados pela L100 Companion e o MAP do Torque", () 
   assert.equal(parseTorquePayload({ kb: "140" }).parsed.map, 140);
   assert.equal(parseTorquePayload({ kc: "800" }).parsed.speed, null);
 });
+
+test("extrai pressão de rampa em kPa e mantém o campo ausente como null", () => {
+  const { parsed } = parseTorquePayload({ k23: "17099" });
+  assert.equal(parsed.railPressureKpa, 17099);
+  assert.equal(parseTorquePayload({}).parsed.railPressureKpa, null);
+});

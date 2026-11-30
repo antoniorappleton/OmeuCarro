@@ -114,6 +114,17 @@ test("perfil do veículo reflete apenas os campos observados nas viagens recente
   assert.equal(profile.egt, false);
 });
 
+test("perfil OBD regista pressão de rampa apenas quando foi recebida", () => {
+  const readings = drive(constant(40, 60), {
+    extra: () => ({ railPressureKpa: 17000 }),
+  });
+  const sum = T.summarize(T.fromReadings(readings));
+  assert.equal(sum.obdProfile.railPressureKpa, true);
+
+  const withoutRailPressure = T.summarize(T.fromReadings(drive(constant(40, 60))));
+  assert.equal(withoutRailPressure.obdProfile.railPressureKpa, undefined);
+});
+
 test("leituras fora de ordem e duplicadas não contam a dobrar", () => {
   const readings = drive(constant(60, 600));
   const s = T.createState();

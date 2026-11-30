@@ -50,6 +50,18 @@
     if (node) node.innerHTML = `${value} <span class="unit">${unit}</span>`;
   }
 
+  function setOptionalTile(id, value, unit, decimals = 1) {
+    const node = $(`tile-${id}`);
+    const wrap = $(`tile-${id}-wrap`);
+    const present =
+      value !== null &&
+      value !== undefined &&
+      value !== "" &&
+      Number.isFinite(Number(value));
+    if (wrap) wrap.classList.toggle("hidden-field", !present);
+    if (present && node) setTile(`tile-${id}`, fmt(value, decimals), unit);
+  }
+
   function fmtDuration(min) {
     if (min === null || min === undefined || isNaN(min)) return { v: "--", u: "min" };
     if (min < 60) return { v: fmt(min, 0), u: "min" };
@@ -86,19 +98,37 @@
     setTile("tile-intake", fmt(intake, 0), "°C");
     setTile("tile-voltage", fmt(voltage, 1), "V");
     setTile("tile-fuellevel", fmt(fuelLevel, 0), "%");
+    setOptionalTile("load", parsed?.engineLoad, "%", 0);
+    setOptionalTile("map", parsed?.map, "kPa", 0);
+    setOptionalTile("maf", parsed?.maf, "g/s", 1);
+    setOptionalTile("egt", parsed?.egt, "°C", 0);
+    // Common-rail: 250–1600 bar; guarda-se em kPa (PID 0x23), mostra-se em bar
+    const railKpa = Number(parsed?.railPressureKpa);
+    setOptionalTile(
+      "railpressure",
+      parsed?.railPressureKpa === null || parsed?.railPressureKpa === undefined || !Number.isFinite(railKpa)
+        ? null
+        : railKpa / 100,
+      "bar",
+      0,
+    );
+    setOptionalTile("egr", parsed?.egrCmd, "%", 1);
+    // Sem nenhum sensor extra, esconde também o título da secção
+    const anyDiag = document.querySelector("#engine-diag-grid .trip-live-tile:not(.hidden-field)");
+    $("engine-diag-title")?.classList.toggle("hidden-field", !anyDiag);
+    $("engine-diag-grid")?.classList.toggle("hidden-field", !anyDiag);
 
     const coolantWrap = $("tile-coolant-wrap");
     if (coolantWrap) {
       coolantWrap.classList.toggle("danger", coolant !== null && coolant >= 108);
       coolantWrap.classList.toggle("cold", coolant !== null && coolant < 70);
     }
-    // Com o motor a trabalhar, abaixo de 13 V o alternador não está a carregar bem
+    // A carga inteligente pode manter 12,0–12,5 V durante a marcha.
     const voltageWrap = $("tile-voltage-wrap");
     if (voltageWrap) {
-      const running = rpm !== null && rpm > 400;
       voltageWrap.classList.toggle(
         "warn",
-        voltage !== null && voltage > 0 && (running ? voltage < 13 : voltage < 11.8),
+        voltage !== null && voltage > 0 && voltage <= 11.7,
       );
     }
   }

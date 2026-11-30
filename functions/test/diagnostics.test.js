@@ -89,17 +89,33 @@ test("aplica histerese ao sobreaquecimento e separa cooldowns por regra", () => 
   }
   const alertIds = notifications.map((item) => item.ruleId);
   assert.ok(alertIds.includes("OVERHEAT"));
-  assert.ok(alertIds.includes("NO_CHARGE"));
+  assert.equal(alertIds.includes("NO_CHARGE"), false);
   assert.equal(alertIds.filter((id) => id === "OVERHEAT").length, 1);
 });
 
-test("não alerta por baixa carga entre 12,6 e 13,2 V e deteta sobretensão persistente", () => {
+test("aceita carga inteligente entre 12,0 e 12,5 V e picos até 14,9 V", () => {
   const lowCharge = runSeries(
-    Array.from({ length: 150 }, () => ({ voltage: 12.8, rpm: 1500 })),
+    Array.from({ length: 150 }, (_, index) => ({
+      voltage: index % 30 < 10 ? 12 : index % 30 < 20 ? 12.5 : 14.9,
+      rpm: 1500,
+    })),
   );
   assert.equal(
     lowCharge.notifications.some((item) => item.ruleId === "NO_CHARGE"),
     false,
+  );
+  assert.equal(
+    lowCharge.notifications.some((item) => item.ruleId === "OVERVOLTAGE"),
+    false,
+  );
+
+  const persistentLowVoltage = runSeries(
+    Array.from({ length: 150 }, () => ({ voltage: 11.7, rpm: 1500 })),
+  );
+  assert.equal(
+    persistentLowVoltage.notifications.filter((item) => item.ruleId === "NO_CHARGE")
+      .length,
+    1,
   );
 
   const overvoltage = runSeries(
@@ -110,6 +126,21 @@ test("não alerta por baixa carga entre 12,6 e 13,2 V e deteta sobretensão pers
       .length,
     1,
   );
+});
+
+test("tensão pré-arranque abaixo de 12,1 V pede confirmação após repouso prolongado", () => {
+  const result = analyzeTrip(
+    makeReadings(90, 2, (second) => ({
+      rpm: second < 10 ? 0 : 900,
+      voltage: second < 10 ? 12 : 14.2,
+    })),
+    { fuelType: "Diesel" },
+  );
+  const finding = result.achados.find((item) => item.ruleId === "BATTERY_REST");
+  assert.ok(finding);
+  assert.match(finding.referencia, /após várias horas desligado/);
+  assert.match(finding.acaoRecomendada, /não confirma várias horas de repouso/);
+  assert.equal(finding.confianca, "baixa");
 });
 
 test("não conta uma amostra depois de um gap superior a 10 s como persistência", () => {
@@ -427,6 +458,28 @@ test("pressão DPF normalizada só sinaliza desvio de baseline após recorrênci
   const finding = result.achados.find((item) => item.ruleId === "DPF_PRESSURE");
   assert.ok(finding);
   assert.equal(finding.severidade, "atencao");
+});
+
+test("regista EGT e pressão da rampa no check-up sem inventar alertas", () => {
+  const result = analyzeTrip(
+    makeReadings(90, 2, () => ({
+      egt: 210,
+      railPressureKpa: 24_000,
+    })),
+    { fuelType: "Diesel" },
+  );
+  const exhaust = result.sistemas.find((system) => system.id === "escape");
+  const injection = result.sistemas.find((system) => system.id === "injecao");
+
+  assert.equal(exhaust.estado, "dados_disponiveis");
+  assert.equal(injection.estado, "dados_disponiveis");
+  assert.equal(result.metrics.egtMedianC, 210);
+  assert.equal(result.metrics.egtMaxC, 210);
+  assert.equal(result.metrics.railPressureMedianKpa, 24_000);
+  assert.equal(
+    result.achados.some((finding) => ["EGT", "RAIL_PRESSURE"].includes(finding.ruleId)),
+    false,
+  );
 });
 
 test("fuel trims só gasolina quente e exigem persistência antes do aviso", () => {

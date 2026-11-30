@@ -293,3 +293,9 @@ body.is-stale .trip-live-grid {
 .trip-live-tile.cold .trip-live-tile-value {
   color: #60a5fa;
 }
+
+/* Secção "Diagnóstico do motor" sem nenhum sensor disponível */
+.trip-live-section-title.hidden-field,
+.trip-live-grid.hidden-field {
+  display: none;
+}
