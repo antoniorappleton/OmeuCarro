@@ -22,7 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     await initFilter();
 
-    carregarEstatisticas(); // Carrega tudo inicialmente
+    carregarEstatisticas(document.getElementById("filter-vehicle")?.value || null); // escolha inicial (endereço ou última usada)
 
 
 
@@ -62,58 +62,95 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 
+// Escolha do veículo: botões (até 6 carros) ou lista (frotas maiores).
+// O <select id="filter-vehicle"> guarda sempre o valor: o relatório PDF lê-o.
+const CHAVE_VEICULO_STATS = "l100:stats-veiculo";
+const MAX_BOTOES_VEICULO = 6;
+
 async function initFilter() {
-
   const select = document.getElementById("filter-vehicle");
-
+  const botoes = document.getElementById("stats-veiculos");
   if (!select) return;
 
-
-
+  let veiculos = [];
   try {
-
-    const veiculos = await getVeiculosDoUtilizador();
-
-    select.innerHTML = '<option value="">Todos os veículos</option>';
-
-
-
-    veiculos.forEach((v) => {
-
-      const opt = document.createElement("option");
-
-      opt.value = v.id;
-
-      opt.textContent = `${v.nome} (${v.marca})`;
-
-      select.appendChild(opt);
-
-    });
-
-
-
-    // Listener
-
-    select.addEventListener("change", () => {
-
-      const vid = select.value;
-
-      // Limpar gráficos antigos
-
-      Object.keys(chartInstances).forEach((k) => destroyChart(k));
-
-      carregarEstatisticas(vid);
-
-    });
-
+    veiculos = await getVeiculosDoUtilizador();
   } catch (e) {
-
     console.error("Erro ao carregar veiculos filtro:", e);
-
-    select.innerHTML = '<option value="">Erro</option>';
-
+    if (botoes) botoes.innerHTML = '<span class="stats-ambito-sub">Não foi possível carregar os veículos.</span>';
+    return;
   }
 
+  const nome = (v) => [v.nome || v.marca || "Veículo", v.matricula].filter(Boolean).join(" · ");
+  select.innerHTML =
+    `<option value="">Todos os veículos (${veiculos.length})</option>` +
+    veiculos.map((v) => `<option value="${escStats(v.id)}">${escStats(nome(v))}</option>`).join("");
+
+  // Valor inicial: ?vid= no endereço, senão a última escolha, senão todos
+  const pedido = new URLSearchParams(location.search).get("vid");
+  let guardado = null;
+  try {
+    guardado = localStorage.getItem(CHAVE_VEICULO_STATS);
+  } catch (_) {}
+  const valido = (id) => id && veiculos.some((v) => v.id === id);
+  select.value = valido(pedido) ? pedido : valido(guardado) ? guardado : "";
+
+  const usarBotoes = botoes && veiculos.length > 1 && veiculos.length <= MAX_BOTOES_VEICULO;
+  if (botoes) {
+    botoes.hidden = !usarBotoes;
+    select.hidden = usarBotoes || veiculos.length <= 1;
+    if (usarBotoes) {
+      const opcoes = [{ id: "", rotulo: "Todos" }, ...veiculos.map((v) => ({ id: v.id, rotulo: v.nome || v.marca || "Veículo" }))];
+      botoes.innerHTML = opcoes
+        .map((o) => `<button type="button" class="ui-filter" data-vid="${escStats(o.id)}" aria-pressed="false">${escStats(o.rotulo)}</button>`)
+        .join("");
+      botoes.addEventListener("click", (ev) => {
+        const b = ev.target.closest("[data-vid]");
+        if (!b || b.dataset.vid === select.value) return;
+        select.value = b.dataset.vid;
+        select.dispatchEvent(new Event("change"));
+      });
+    } else if (veiculos.length <= 1) {
+      botoes.innerHTML = "";
+    }
+  }
+
+  function mostrarEscolha() {
+    const vid = select.value;
+    for (const b of botoes ? botoes.querySelectorAll("[data-vid]") : []) {
+      const ativo = b.dataset.vid === vid;
+      b.classList.toggle("is-active", ativo);
+      b.setAttribute("aria-pressed", String(ativo));
+    }
+    const sub = document.getElementById("stats-ambito-sub");
+    const v = veiculos.find((x) => x.id === vid);
+    if (sub) {
+      if (v) sub.textContent = [nome(v), [v.marca, v.modelo].filter(Boolean).join(" ")].filter(Boolean).join(" — ");
+      else if (veiculos.length > 1) sub.textContent = `Todos os ${veiculos.length} veículos combinados. O consumo é calculado carro a carro.`;
+      else sub.textContent = veiculos.length ? nome(veiculos[0]) : "Ainda não tens veículos.";
+    }
+  }
+  mostrarEscolha();
+
+  select.addEventListener("change", () => {
+    const vid = select.value;
+    try {
+      if (vid) localStorage.setItem(CHAVE_VEICULO_STATS, vid);
+      else localStorage.removeItem(CHAVE_VEICULO_STATS);
+    } catch (_) {}
+    const url = new URL(location.href);
+    if (vid) url.searchParams.set("vid", vid);
+    else url.searchParams.delete("vid");
+    history.replaceState(null, "", url);
+    mostrarEscolha();
+    // Limpar gráficos antigos
+    Object.keys(chartInstances).forEach((k) => destroyChart(k));
+    carregarEstatisticas(vid || null);
+  });
+}
+
+function escStats(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
 

@@ -83,6 +83,12 @@
           sub: doCarro || "Seguro, inspeção, faturas…",
         })}
         ${opcaoFolha({
+          href: vid ? `veiculo.html?id=${vid}#novo-debito` : "veiculos.html",
+          icone: "wallet",
+          titulo: "Débito direto",
+          sub: doCarro || "Seguro, crédito, Via Verde…",
+        })}
+        ${opcaoFolha({
           href: "veiculos.html?novo=1",
           icone: "car",
           titulo: "Novo veículo",

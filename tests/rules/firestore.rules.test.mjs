@@ -32,6 +32,7 @@ const CARRO_ANA = "carro-ana";
 
 const SUBCOLECOES = [
   "documentos",
+  "debitos",
   "reparacoes",
   "manutencoesPlaneadas",
   "analytics",

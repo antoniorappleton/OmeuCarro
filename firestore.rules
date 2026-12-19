@@ -69,6 +69,12 @@ service cloud.firestore {
           get(/databases/$(database)/documents/veiculos/$(veiculoId)).data.userId == request.auth.uid;
       }
 
+      // Débitos diretos do veículo (seguro, IUC, crédito, Via Verde…)
+      match /debitos/{debitoId} {
+        allow read, write: if request.auth != null &&
+          get(/databases/$(database)/documents/veiculos/$(veiculoId)).data.userId == request.auth.uid;
+      }
+
       match /reparacoes/{repId} {
          // Your code for repairs currently might NOT be saving userId explicitly?
          // Let's check the code... 

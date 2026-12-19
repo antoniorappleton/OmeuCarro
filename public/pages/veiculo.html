@@ -6,42 +6,44 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Veículo – L100</title>
 
-  <link rel="stylesheet" href="../css/style.css?v=43" />
-  <link rel="stylesheet" href="../css/home.css?v=43" />
-  <link rel="stylesheet" href="../css/cards.css?v=43" />
-  <link rel="stylesheet" href="../css/responsive.css?v=43" />
-  <link rel="stylesheet" href="../css/trip-summary.css?v=43" />
-  <link rel="stylesheet" href="../css/ui.css?v=43" />
-  <script src="../js/core/theme.js?v=43"></script>
+  <link rel="stylesheet" href="../css/style.css?v=44" />
+  <link rel="stylesheet" href="../css/home.css?v=44" />
+  <link rel="stylesheet" href="../css/cards.css?v=44" />
+  <link rel="stylesheet" href="../css/responsive.css?v=44" />
+  <link rel="stylesheet" href="../css/trip-summary.css?v=44" />
+  <link rel="stylesheet" href="../css/ui.css?v=44" />
+  <script src="../js/core/theme.js?v=44"></script>
 
   <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js?v=43"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js?v=44"></script>
 
   <!-- Firebase v9 (compat) -->
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js?v=43"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js?v=43"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js?v=43"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js?v=43"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-functions-compat.js?v=43"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js?v=44"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js?v=44"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js?v=44"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js?v=44"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-functions-compat.js?v=44"></script>
 
-  <script defer src="../js/core/firebase-config.js?v=43"></script>
-  <script defer src="../js/core/auth.js?v=43"></script>
-  <script defer src="../js/modules/analytics.js?v=43"></script>
-  <script defer src="../js/core/firestore.js?v=43"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js?v=43"></script>
-  <script defer src="../js/utils/notifications.js?v=43"></script>
-  <script defer src="../js/utils/utils.js?v=43"></script>
+  <script defer src="../js/core/firebase-config.js?v=44"></script>
+  <script defer src="../js/core/auth.js?v=44"></script>
+  <script defer src="../js/modules/analytics.js?v=44"></script>
+  <script defer src="../js/core/firestore.js?v=44"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js?v=44"></script>
+  <script defer src="../js/utils/notifications.js?v=44"></script>
+  <script defer src="../js/utils/utils.js?v=44"></script>
   <!-- JSZip for Torque CSV/ZIP import -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js?v=43"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js?v=44"></script>
   <!-- depois os ficheiros específicos da página -->
-  <script defer src="../js/utils/tripMetrics.js?v=43"></script>
-  <script defer src="../js/modules/veiculo.js?v=43"></script>
+  <script defer src="../js/utils/tripMetrics.js?v=44"></script>
+  <script defer src="../js/modules/veiculo.js?v=44"></script>
   <!-- Navegação única (remake) -->
-  <script defer src="../js/ui/ui.js?v=43"></script>
-  <script defer src="../js/ui/nav.js?v=43"></script>
-  <script defer src="../js/domain/prazos.js?v=43"></script>
-  <script defer src="../js/data/frota.js?v=43"></script>
-  <script defer src="../js/pages/veiculo-separadores.js?v=43"></script>
+  <script defer src="../js/ui/ui.js?v=44"></script>
+  <script defer src="../js/ui/nav.js?v=44"></script>
+  <script defer src="../js/domain/prazos.js?v=44"></script>
+  <script defer src="../js/data/frota.js?v=44"></script>
+  <script defer src="../js/domain/debitos.js?v=44"></script>
+  <script defer src="../js/pages/veiculo-debitos.js?v=44"></script>
+  <script defer src="../js/pages/veiculo-separadores.js?v=44"></script>
 </head>
 
 <body class="app-page" data-page="vehicle-detail">
@@ -510,6 +512,20 @@
     </section>
 
     <section id="vt-docs" class="vt-panel hidden" role="tabpanel" aria-labelledby="vt-tab-docs">
+      <section class="vt-debitos" aria-labelledby="vt-debitos-titulo">
+        <div class="ui-section-head">
+          <div>
+            <h2 class="ui-section-title" id="vt-debitos-titulo">Débitos diretos</h2>
+            <p class="ui-list-sub" id="vt-debitos-resumo" aria-live="polite"></p>
+          </div>
+          <button type="button" id="btn-add-debito" class="ui-btn ui-btn--sm ui-btn--soft">
+            <svg class="ui-icon ui-icon--sm" aria-hidden="true"><use href="../assets/icons/icons-unified.svg#icon-plus"></use></svg>
+            Adicionar
+          </button>
+        </div>
+        <ul class="ui-list" id="vt-debitos-lista"></ul>
+      </section>
+
       <section id="tab-docs" class="tab-content">
       <div class="card">
         <div class="card-body">

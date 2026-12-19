@@ -3,8 +3,8 @@
 // ===============================
 
 // Aumenta a versão sempre que fizeres deploy
-const STATIC_CACHE = "l100-static-v43";
-const RUNTIME_CACHE = "l100-runtime-v43";
+const STATIC_CACHE = "l100-static-v44";
+const RUNTIME_CACHE = "l100-runtime-v44";
 const TILES_CACHE = "l100-tiles-v40";
 const OFFLINE_EXTERNAL_ASSETS = new Set([
   "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
@@ -57,12 +57,14 @@ const APP_SHELL = [
   "./js/utils/tripReportData.js",
   "./js/utils/service-worker-register.js",
   "./js/domain/prazos.js",
+  "./js/domain/debitos.js",
   "./js/data/frota.js",
   "./js/ui/ui.js",
   "./js/ui/nav.js",
   "./js/pages/inicio.js",
   "./js/pages/alertas.js",
   "./js/pages/veiculo-separadores.js",
+  "./js/pages/veiculo-debitos.js",
   "./assets/img/logo-icon192.png",
   "./assets/img/logo-icon512.png",
   ...OFFLINE_EXTERNAL_ASSETS,
@@ -103,7 +105,7 @@ self.addEventListener("install", (event) => {
 // ACTIVATE – Limpa caches antigas
 // ===============================
 self.addEventListener("activate", (event) => {
-  console.log("[SW] Activate v43");
+  console.log("[SW] Activate v44");
 
   event.waitUntil(
     caches.keys().then((names) =>

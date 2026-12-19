@@ -16,6 +16,8 @@
     "#manutencoes": ["prazos"],
     "#novo-plano": ["prazos", null, "btn-add-plan"],
     "#novo-documento": ["docs", null, "btn-add-doc"],
+    "#debitos": ["docs"],
+    "#novo-debito": ["docs", null, "btn-add-debito"],
   };
 
   const veiculoId = new URLSearchParams(location.search).get("id");
