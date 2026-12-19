@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Viagem ao Vivo – L100</title>
+
+    <link rel="stylesheet" href="../css/style.css?v=41" />
+    <link rel="stylesheet" href="../css/trip-live.css?v=41" />
+
+    <!-- Firebase v9 (compat) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js?v=41"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js?v=41"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js?v=41"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-functions-compat.js?v=41"></script>
+
+    <script defer src="../js/core/firebase-config.js?v=41"></script>
+    <script defer src="../js/core/auth.js?v=41"></script>
+    <script defer src="../js/core/firestore.js?v=41"></script>
+    <script defer src="../js/modules/analytics.js?v=41"></script>
+    <script defer src="../js/utils/tripMetrics.js?v=41"></script>
+    <script defer src="../js/modules/tripLive.js?v=41"></script>
+  </head>
+
+  <body class="trip-live-page" data-page="trip-live">
+    <header class="trip-live-header">
+      <a href="#" id="trip-live-back" class="trip-live-back" aria-label="Voltar">
+        <svg class="icon"><use href="../assets/icons/icons-unified.svg#icon-arrow-left"></use></svg>
+      </a>
+      <div class="trip-live-title">
+        <div class="trip-live-vehicle" id="trip-live-vehicle">Veículo</div>
+        <div class="trip-live-status" id="trip-live-status">
+          <span class="dot"></span>
+          <span id="trip-live-status-text">A aguardar dados…</span>
+        </div>
+      </div>
+      <div class="trip-live-spacer"></div>
+    </header>
+
+    <div class="trip-live-banner" id="trip-live-banner" role="status" aria-live="assertive">
+      Sem dados recentes do OBD. Confirma que o Torque (ou a app Companion) está ligado e a enviar dados.
+    </div>
+
+    <section class="trip-live-hero">
+      <span class="trip-live-speed-value" id="trip-live-speed">--</span>
+      <span class="trip-live-speed-unit">KM/H</span>
+
+      <div class="trip-live-rpm-bar-wrap">
+        <div class="trip-live-rpm-label">
+          <span>RPM</span>
+          <span id="trip-live-rpm-value">--</span>
+        </div>
+        <div class="trip-live-rpm-bar">
+          <div class="trip-live-rpm-fill" id="trip-live-rpm-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <h2 class="trip-live-section-title">Esta viagem</h2>
+    <section class="trip-live-grid">
+      <div class="trip-live-tile">
+        <span class="trip-live-tile-label">
+          <svg class="icon"><use href="../assets/icons/icons-unified.svg#icon-trend-up"></use></svg>
+          Distância
+        </span>
+        <span class="trip-live-tile-value" id="tile-distancia">-- <span class="unit">km</span></span>
+      </div>
+      <div class="trip-live-tile">
+        <span class="trip-live-tile-label">
+          <svg class="icon"><use href="../assets/icons/icons-unified.svg#icon-calendar"></use></svg>
+          Tempo
+        </span>
+        <span class="trip-live-tile-value" id="tile-tempo">-- <span class="unit">min</span></span>
+      </div>
+      <div class="trip-live-tile">
+        <span class="trip-live-tile-label">
+          <svg class="icon"><use href="../assets/icons/icons-unified.svg#icon-droplet"></use></svg>
+          Consumo médio
+        </span>
+        <span class="trip-live-tile-value" id="tile-consumo">-- <span class="unit">L/100km</span></span>
+      </div>
+      <div class="trip-live-tile">
+        <span class="trip-live-tile-label">
+          <svg class="icon"><use href="../assets/icons/icons-unified.svg#icon-wallet"></use></svg>
+          Custo
+        </span>
+        <span class="trip-live-tile-value" id="tile-custo">-- <span class="unit">€</span></span>
+      </div>
+      <div class="trip-live-tile">
+        <span class="trip-live-tile-label">
+          <svg class="icon"><use href="../assets/icons/icons-unified.svg#icon-fuel"></use></svg>
+          Combustível gasto
+        </span>
+        <span class="trip-live-tile-value" id="tile-litros">-- <span class="unit">L</span></span>
+      </div>
+      <div class="trip-live-tile">
+        <span class="trip-live-tile-label">
+          <svg class="icon"><use href="../assets/icons/icons-unified.svg#icon-gauge"></use></svg>
+          Vel. média (a andar)
+        </span>
+        <span class="trip-live-tile-value" id="tile-velmedia">-- <span class="unit">km/h</span></span>
+      </div>
+      <div class="trip-live-tile">
+        <span class="trip-live-tile-label">
+          <svg class="icon"><use href="../assets/icons/icons-unified.svg#icon-activity"></use></svg>
+          Parado c/ motor
+        </span>
+        <span class="trip-live-tile-value" id="tile-ralenti">-- <span class="unit">min</span></span>
+      </div>
+      <div class="trip-live-tile" id="tile-eventos-wrap">
+        <span class="trip-live-tile-label">
+          <svg class="icon"><use href="../assets/icons/icons-unified.svg#icon-navigation"></use></svg>
+          Acel. / trav. bruscas
+        </span>
+        <span class="trip-live-tile-value" id="tile-eventos">-- <span class="unit"></span></span>
+      </div>
+    </section>
+
+    <h2 class="trip-live-section-title">Motor</h2>
+    <section class="trip-live-grid">
+      <div class="trip-live-tile" id="tile-coolant-wrap">
+        <span class="trip-live-tile-label">
+          <svg class="icon"><use href="../assets/icons/icons-unified.svg#icon-gauge"></use></svg>
+          Temp. motor
+        </span>
+        <span class="trip-live-tile-value" id="tile-coolant">-- <span class="unit">°C</span></span>
+      </div>
+      <div class="trip-live-tile" id="tile-intake-wrap">
+        <span class="trip-live-tile-label">
+          <svg class="icon"><use href="../assets/icons/icons-unified.svg#icon-gauge"></use></svg>
+          Temp. admissão
+        </span>
+        <span class="trip-live-tile-value" id="tile-intake">-- <span class="unit">°C</span></span>
+      </div>
+      <div class="trip-live-tile" id="tile-voltage-wrap">
+        <span class="trip-live-tile-label">
+          <svg class="icon"><use href="../assets/icons/icons-unified.svg#icon-activity"></use></svg>
+          Tensão bateria
+        </span>
+        <span class="trip-live-tile-value" id="tile-voltage">-- <span class="unit">V</span></span>
+      </div>
+      <div class="trip-live-tile" id="tile-fuellevel-wrap">
+        <span class="trip-live-tile-label">
+          <svg class="icon"><use href="../assets/icons/icons-unified.svg#icon-fuel"></use></svg>
+          Nível depósito
+        </span>
+        <span class="trip-live-tile-value" id="tile-fuellevel">-- <span class="unit">%</span></span>
+      </div>
+    </section>
+
+    <h2 class="trip-live-section-title hidden-field" id="engine-diag-title">Diagnóstico do motor</h2>
+    <section class="trip-live-grid hidden-field" id="engine-diag-grid">
+      <div class="trip-live-tile hidden-field" id="tile-load-wrap">
+        <span class="trip-live-tile-label">Carga do motor</span>
+        <span class="trip-live-tile-value" id="tile-load">-- <span class="unit">%</span></span>
+      </div>
+      <div class="trip-live-tile hidden-field" id="tile-map-wrap">
+        <span class="trip-live-tile-label">Pressão MAP</span>
+        <span class="trip-live-tile-value" id="tile-map">-- <span class="unit">kPa</span></span>
+      </div>
+      <div class="trip-live-tile hidden-field" id="tile-maf-wrap">
+        <span class="trip-live-tile-label">Caudal MAF</span>
+        <span class="trip-live-tile-value" id="tile-maf">-- <span class="unit">g/s</span></span>
+      </div>
+      <div class="trip-live-tile hidden-field" id="tile-egt-wrap">
+        <span class="trip-live-tile-label">Temperatura de escape</span>
+        <span class="trip-live-tile-value" id="tile-egt">-- <span class="unit">°C</span></span>
+      </div>
+      <div class="trip-live-tile hidden-field" id="tile-railpressure-wrap">
+        <span class="trip-live-tile-label">Pressão da rampa</span>
+        <span class="trip-live-tile-value" id="tile-railpressure">-- <span class="unit">bar</span></span>
+      </div>
+      <div class="trip-live-tile hidden-field" id="tile-egr-wrap">
+        <span class="trip-live-tile-label">EGR comandada</span>
+        <span class="trip-live-tile-value" id="tile-egr">-- <span class="unit">%</span></span>
+      </div>
+    </section>
+
+    <div class="trip-live-end-wrap">
+      <button id="trip-live-end-trip" class="trip-live-end-button" type="button">
+        Terminar viagem
+      </button>
+      <small>Usa apenas quando o veículo estiver estacionado.</small>
+      <p id="trip-live-end-status" role="status" aria-live="polite"></p>
+    </div>
+
+    <p class="trip-live-footer-note" id="trip-live-footnote">
+    </p>
+  </body>
+</html>

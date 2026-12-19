@@ -1,7 +1,8 @@
 L100 — PENDENTES E MELHORIAS FUTURAS
-Atualizado: 27/11/2026 (versão 3.1.1, service worker v37)
+Atualizado: 19/12/2026 (remake fase 0, service worker v41)
 
-Este ficheiro não é publicado no site (está excluído em firebase.json).
+Este ficheiro não é publicado no site (o Hosting só publica a pasta public/).
+Plano do remake: docs/remake/PLANO-REMAKE.md
 
 
 =====================================================================
@@ -55,20 +56,11 @@ Fiabilidade e qualidade
   dentro do repositório. Teriam apanhado as regressões de 27/11:
   resumo da viagem a rebentar (função fora de âmbito), métricas apagadas
   do visor ao vivo, e páginas a rebentar com datas em Timestamp.
-- CI no GitHub Actions a correr "npm --prefix functions test" (e o
-  emulador) em cada push/pull request.
-- Teste das regras do Firestore com dois utilizadores (um não pode ler
-  os dados do outro).
-- js/utils/tripMetrics.js e functions/tripMetrics.js são cópias: trocar
+- public/js/utils/tripMetrics.js e functions/tripMetrics.js são cópias: trocar
   por um passo de cópia automático (o teste já falha se divergirem).
-- Hosting com "public": "." obriga a manter uma lista de exclusões.
-  Mover a app para uma pasta public/ e publicar só essa pasta.
-
-Texto corrompido (codificação)
-- Há mensagens visíveis ao utilizador com emojis/acentos estragados,
-  ex.: "Guardado âœ…" (veiculo.js), "Definições guardadas com sucesso! âœ…"
-  e "ðŸ””" (perfil.js). Também em comentários de vários ficheiros
-  ("NíO", "DIAGNí“STICOS"). Corrigir para UTF-8 e rever ficheiro a ficheiro.
+- [FEITO 19/12, fase 0] CI no GitHub Actions; testes das regras com dois
+  utilizadores (tests/rules); app movida para public/; codificação UTF-8
+  corrigida, com verificação automática (tools/check-encoding.js).
 
 Viagens e OBD
 - Finalizar a viagem automaticamente após X minutos sem dados (hoje o
@@ -96,7 +88,7 @@ Como testar antes de um deploy
 =====================================================================
   npm --prefix functions test
   firebase emulators:exec --only functions,firestore --project demo-omeucarro "npm --prefix functions test"
-    (a porta 8080 pode estar ocupada pelo Apache: usar uma config com
-     outra porta para o Firestore, ex. 8085)
+    (o emulador do Firestore usa a porta 8085 e exige Java 21+)
+  Regras: acrescentar "&& npm --prefix tests/rules test" ao comando acima.
   Ao mudar ficheiros da app: subir ?v=NN em todas as páginas e os nomes
   das caches em service-worker.js (STATIC/RUNTIME/TILES).

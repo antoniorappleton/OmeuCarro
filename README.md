@@ -20,18 +20,36 @@ O **L100** é uma Progressive Web App (PWA) de alto desempenho desenhada para si
 - **⛽ Histórico de Abastecimentos**: Análise detalhada de consumos (L/100km) e gastos acumulados por veículo.
 - **📱 PWA de Última Geração**:
   - Instalação como App nativa.
-  - Suporte Offline robusto com Service Worker v40, incluindo os recursos de exportação PDF em cache quando instalados online.
+  - Suporte Offline robusto com Service Worker v41, incluindo os recursos de exportação PDF em cache quando instalados online.
   - Cache versionado para atualizações instantâneas.
 
 ---
 
 ## 🏗️ Estrutura do Projeto
 
-O projeto foi recentemente reestruturado para maior escalabilidade e performance:
-- `/pages`: Templates HTML organizados.
-- `/js`: Lógica modular (Core, Modules, Utils).
-- `/css`: Sistema de design baseado em variáveis e utilitários premium.
-- `/assets`: Ícones unificados em SVG e recursos estáticos.
+O site publicado é só a pasta `public/`. O resto do repositório nunca é publicado.
+- `public/`: a app (PWA).
+  - `pages/`: páginas HTML.
+  - `js/`: lógica (core, modules, utils).
+  - `css/`: estilos.
+  - `assets/`: ícones e imagens.
+- `functions/`: Cloud Functions (Torque/OBD, viagens, alertas) e os seus testes.
+- `tests/rules/`: testes das regras do Firestore (emulador).
+- `tools/`: scripts de manutenção e o verificador de codificação (`check-encoding.js`).
+- `docs/`: documentação, incluindo o plano do remake em `docs/remake/PLANO-REMAKE.md`.
+
+### Testes
+
+```bash
+node tools/check-encoding.js
+npm --prefix functions test
+# Com o emulador (exige Java 21+):
+firebase emulators:exec --only functions,firestore --project demo-omeucarro "npm --prefix functions test && npm --prefix tests/rules test"
+```
+
+A CI no GitHub Actions (`.github/workflows/ci.yml`) corre tudo isto em cada push.
+
+Para testar a app localmente, o Live Server já está configurado para servir a pasta `public/`.
 
 ---
 

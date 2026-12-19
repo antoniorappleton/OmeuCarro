@@ -6,7 +6,7 @@ const vm = require("node:vm");
 
 test("subscribes to vehicle alerts during live-trip initialization", async () => {
   const source = fs.readFileSync(
-    path.join(__dirname, "..", "..", "js", "modules", "tripLive.js"),
+    path.join(__dirname, "..", "..", "public", "js", "modules", "tripLive.js"),
     "utf8",
   );
   const elements = new Map();

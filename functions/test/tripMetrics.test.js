@@ -19,8 +19,8 @@ const constant = (kmh, seconds, dt = 2) => Array(seconds / dt + 1).fill(kmh);
 
 test("as duas cópias do módulo são idênticas", () => {
   const a = fs.readFileSync(path.join(__dirname, "../tripMetrics.js"), "utf8");
-  const b = fs.readFileSync(path.join(__dirname, "../../js/utils/tripMetrics.js"), "utf8");
-  assert.equal(a, b, "copia js/utils/tripMetrics.js para functions/tripMetrics.js");
+  const b = fs.readFileSync(path.join(__dirname, "../../public/js/utils/tripMetrics.js"), "utf8");
+  assert.equal(a, b, "copia public/js/utils/tripMetrics.js para functions/tripMetrics.js");
 });
 
 test("integra a velocidade quando o Torque não envia distância", () => {

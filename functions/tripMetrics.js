@@ -1,7 +1,7 @@
 // tripMetrics.js — cálculo de métricas de viagem a partir de leituras OBD.
 //
 // ATENÇÃO: este ficheiro existe em DOIS sítios com conteúdo idêntico:
-//   - js/utils/tripMetrics.js   (browser: window.TripMetrics)
+//   - public/js/utils/tripMetrics.js   (browser: window.TripMetrics)
 //   - functions/tripMetrics.js  (Cloud Functions: require("./tripMetrics"))
 // Se alterares um, copia para o outro.
 //

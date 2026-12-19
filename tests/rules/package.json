@@ -1,0 +1,16 @@
+{
+  "name": "l100-rules-tests",
+  "private": true,
+  "description": "Testes das regras do Firestore (correm no emulador)",
+  "scripts": {
+    "test": "node --test \"*.test.mjs\"",
+    "test:emulador": "firebase emulators:exec --only firestore --project demo-omeucarro \"npm test\""
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "firebase": "^12.19.0"
+  }
+}

@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const ReportData = require("../../js/utils/tripReportData");
+const ReportData = require("../../public/js/utils/tripReportData");
 
 test("filtra datas inclusivas de registos ISO e Timestamp", () => {
   const records = [

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>L100 – Veículos</title>
+    <meta name="theme-color" content="#316468" />
+    <link rel="manifest" href="../manifest.json?v=41" />
+    <link rel="icon" type="image/png" sizes="192x192" href="../assets/img/logo-icon192.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../css/style.css?v=41" />
+    <link rel="stylesheet" href="../css/home.css?v=41" />
+    <link rel="stylesheet" href="../css/responsive.css?v=41" />
+    <link rel="stylesheet" href="../css/ui.css?v=41" />
+    <script src="../js/core/theme.js?v=41"></script>
+
+    <!-- Firebase v9 (compat) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+
+    <script defer src="../js/core/firebase-config.js?v=41"></script>
+    <script defer src="../js/core/auth.js?v=41"></script>
+    <script defer src="../js/modules/analytics.js?v=41"></script>
+    <script defer src="../js/core/firestore.js?v=41"></script>
+    <script defer src="../js/utils/notifications.js?v=41"></script>
+    <script defer src="../js/utils/utils.js?v=41"></script>
+
+    <script defer src="../js/domain/prazos.js?v=41"></script>
+    <script defer src="../js/data/frota.js?v=41"></script>
+    <script defer src="../js/ui/ui.js?v=41"></script>
+    <script defer src="../js/ui/nav.js?v=41"></script>
+    <!-- Página específica -->
+    <script defer src="../js/modules/veiculos.js?v=41"></script>
+  </head>
+
+  <body class="app-page ui-body" data-page="veiculos">
+    <!-- Preenchida por nav.js (desktop) -->
+    <aside class="app-sidebar"></aside>
+
+    <main class="ui-page">
+      <header class="ui-topbar">
+        <div>
+          <h1 class="ui-greeting">Veículos</h1>
+          <p class="ui-greeting-sub" id="vehicles-summary">&nbsp;</p>
+        </div>
+        <button type="button" id="btn-add-vehicle" class="ui-btn ui-btn--primary">
+          <svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/icons-unified.svg#icon-plus"></use></svg>
+          <span>Adicionar</span>
+        </button>
+      </header>
+
+      <div class="ui-toolbar" id="vehicles-toolbar" hidden>
+        <label class="ui-search">
+          <svg class="ui-icon ui-icon--sm" aria-hidden="true"><use href="../assets/icons/icons-unified.svg#icon-search"></use></svg>
+          <input type="search" id="vehicles-search" placeholder="Procurar por nome, marca ou matrícula" autocomplete="off" />
+        </label>
+        <div class="ui-filters" role="group" aria-label="Filtrar por estado">
+          <button type="button" class="ui-filter is-active" data-filtro="todos" aria-pressed="true">Todos</button>
+          <button type="button" class="ui-filter" data-filtro="critico" aria-pressed="false">Urgente</button>
+          <button type="button" class="ui-filter" data-filtro="aviso" aria-pressed="false">A vencer</button>
+          <button type="button" class="ui-filter" data-filtro="ok" aria-pressed="false">Em dia</button>
+        </div>
+      </div>
+
+      <div id="vehicles-list" class="vcard-grid"></div>
+      <p id="vehicles-noresults" class="ui-greeting-sub" hidden>Nenhum veículo corresponde à pesquisa.</p>
+
+      <div id="vehicles-empty" class="ui-empty hidden">
+        <svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/icons-unified.svg#icon-car"></use></svg>
+        <h3>Ainda não tem veículos</h3>
+        <p>Adicione o primeiro para acompanhar consumos, gastos e prazos.</p>
+        <button type="button" id="btn-add-first-vehicle" class="ui-btn ui-btn--primary">
+          <svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/icons-unified.svg#icon-plus"></use></svg>
+          <span>Adicionar veículo</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Preenchida por nav.js (telemóvel) -->
+    <footer></footer>
+
+    <!-- MODAL ADICIONAR / EDITAR VEÍCULO -->
+    <div id="vehicle-modal-overlay" class="fuel-modal-overlay">
+      <div class="fuel-modal">
+        <div class="fuel-modal-header">
+          <div class="fuel-modal-title-wrap">
+            <svg class="icon icon-title">
+              <use href="../assets/icons/icons-unified.svg#icon-car"></use>
+            </svg>
+            <div>
+              <h2 id="vehicle-modal-title">Adicionar veículo</h2>
+              <p class="fuel-modal-description">
+                Preencha os detalhes do veículo.
+              </p>
+            </div>
+          </div>
+
+          <button class="icon-button" id="btn-close-vehicle-modal">
+            <svg class="icon">
+              <use href="../assets/icons/icons-unified.svg#icon-close"></use>
+            </svg>
+          </button>
+        </div>
+
+        <form id="vehicle-modal-form" class="fuel-modal-form">
+          <div class="form-grid">
+            <!-- EXISTENTES -->
+            <div class="form-field">
+              <label for="vehicle-name">Nome *</label>
+              <input id="vehicle-name" type="text" required />
+            </div>
+
+            <div class="form-field">
+              <label for="vehicle-brand">Marca *</label>
+              <input id="vehicle-brand" type="text" required />
+            </div>
+
+            <div class="form-field">
+              <label for="vehicle-model">Modelo *</label>
+              <input id="vehicle-model" type="text" required />
+            </div>
+
+            <div class="form-field">
+              <label for="vehicle-plate">Matrícula</label>
+              <input id="vehicle-plate" type="text" />
+            </div>
+
+            <div class="form-field">
+              <label for="vehicle-fuel">Combustível</label>
+              <select id="vehicle-fuel">
+                <option value="">Selecionar</option>
+                <option value="gasolina">Gasolina</option>
+                <option value="diesel">Diesel</option>
+                <option value="gpl">GPL</option>
+                <option value="eletrico">Elétrico</option>
+                <option value="hibrido">Híbrido</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="vehicle-odometer">Odómetro inicial</label>
+              <input
+                id="vehicle-odometer"
+                type="number"
+                placeholder="ex: 120000"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="vehicle-avg-consumption"
+                >Consumo Médio (L/100km)</label
+              >
+              <input
+                id="vehicle-avg-consumption"
+                type="number"
+                step="0.1"
+                placeholder="ex: 5.5"
+              />
+            </div>
+
+            <!-- 🔹 NOVOS DADOS TÉCNICOS -->
+            <div class="form-field">
+              <label for="vehicle-year">Ano</label>
+              <input id="vehicle-year" type="number" placeholder="ex: 2020" />
+            </div>
+
+            <div class="form-field">
+              <label for="vehicle-vin">VIN</label>
+              <input id="vehicle-vin" type="text" />
+            </div>
+
+            <div class="form-field">
+              <label for="vehicle-engine">Cilindrada (cc)</label>
+              <input id="vehicle-engine" type="number" placeholder="ex: 1600" />
+            </div>
+
+            <div class="form-field">
+              <label for="vehicle-power">Potência (CV)</label>
+              <input id="vehicle-power" type="number" placeholder="ex: 110" />
+            </div>
+
+            <div class="form-field">
+              <label for="vehicle-tank">Depósito (litros)</label>
+              <input id="vehicle-tank" type="number" placeholder="ex: 50" />
+            </div>
+
+            <div class="form-field">
+              <label for="vehicle-acquisition">Data de aquisição</label>
+              <input id="vehicle-acquisition" type="date" />
+            </div>
+
+            <!-- 🔹 SEGURO -->
+            <div class="form-field">
+              <label for="vehicle-insurer">Seguradora</label>
+              <input id="vehicle-insurer" type="text" />
+            </div>
+
+            <div class="form-field">
+              <label for="vehicle-policy">Apólice</label>
+              <input id="vehicle-policy" type="text" />
+            </div>
+
+            <div class="form-field">
+              <label for="vehicle-insurance-validity">Validade do seguro</label>
+              <input id="vehicle-insurance-validity" type="date" />
+            </div>
+
+            <!-- INSPEÇÃO -->
+            <div class="form-field">
+              <label for="vehicle-inspection-date">Próxima inspeção</label>
+              <input id="vehicle-inspection-date" type="date" />
+            </div>
+
+            <div class="form-field">
+              <label for="vehicle-inspection-center">Centro de inspeção</label>
+              <input id="vehicle-inspection-center" type="text" />
+            </div>
+
+            <!-- 🔹 IUC -->
+            <div class="form-field">
+              <label for="vehicle-iuc-date">Data limite pagamento IUC</label>
+              <input id="vehicle-iuc-date" type="date" />
+            </div>
+
+            <div class="form-field">
+              <label for="vehicle-iuc-value">Valor IUC (€)</label>
+              <input id="vehicle-iuc-value" type="number" step="0.01" />
+            </div>
+          </div>
+
+          <p id="vehicle-modal-message" class="form-message"></p>
+
+          <div class="fuel-modal-footer">
+            <button
+              type="button"
+              id="btn-cancel-vehicle-modal"
+              class="btn btn-ghost"
+            >
+              Cancelar
+            </button>
+            <button type="submit" class="btn btn-primary btn-gradient">
+              <svg class="icon icon-left">
+                <use href="../assets/icons/icons-unified.svg#icon-plus"></use>
+              </svg>
+              <span>Guardar</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>
+
+

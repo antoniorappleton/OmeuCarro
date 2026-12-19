@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>L100 – Início</title>
+    <meta name="theme-color" content="#316468" />
+    <link rel="manifest" href="../manifest.json?v=41" />
+    <link rel="icon" type="image/png" sizes="192x192" href="../assets/img/logo-icon192.png" />
+    <link rel="apple-touch-icon" href="../assets/img/logo-icon512.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../css/style.css?v=41" />
+    <link rel="stylesheet" href="../css/responsive.css?v=41" />
+    <link rel="stylesheet" href="../css/ui.css?v=41" />
+    <script src="../js/core/theme.js?v=41"></script>
+    <script src="../js/utils/pwa-install.js?v=41" defer></script>
+
+    <!-- Firebase v9 (compat) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
+
+    <script defer src="../js/core/firebase-config.js?v=41"></script>
+    <script defer src="../js/core/auth.js?v=41"></script>
+    <script defer src="../js/modules/analytics.js?v=41"></script>
+    <script defer src="../js/core/firestore.js?v=41"></script>
+    <script defer src="../js/utils/notifications.js?v=41"></script>
+    <script defer src="../js/utils/utils.js?v=41"></script>
+
+    <!-- Remake: domínio, dados, componentes e página -->
+    <script defer src="../js/domain/prazos.js?v=41"></script>
+    <script defer src="../js/data/frota.js?v=41"></script>
+    <script defer src="../js/ui/ui.js?v=41"></script>
+    <script defer src="../js/ui/nav.js?v=41"></script>
+    <script defer src="../js/pages/inicio.js?v=41"></script>
+    <script defer src="../js/utils/service-worker-register.js?v=41"></script>
+  </head>
+
+  <body class="app-page ui-body" data-page="home">
+    <!-- Preenchida por nav.js (desktop) -->
+    <aside class="app-sidebar"></aside>
+
+    <main class="ui-page">
+      <header class="ui-topbar">
+        <div>
+          <h1 class="ui-greeting" id="inicio-saudacao">Olá</h1>
+          <p class="ui-greeting-sub" id="inicio-data"></p>
+        </div>
+        <a class="ui-icon-btn" href="alertas.html" aria-label="Alertas">
+          <svg class="ui-icon" aria-hidden="true"><use href="../assets/icons/icons-unified.svg#icon-bell"></use></svg>
+        </a>
+      </header>
+
+      <section class="ui-section" id="inicio-atencao" aria-labelledby="inicio-atencao-titulo" hidden>
+        <div class="ui-section-head">
+          <h2 class="ui-section-title" id="inicio-atencao-titulo">Precisa de atenção</h2>
+          <a class="ui-link" href="alertas.html" id="inicio-atencao-todos" hidden>Ver todos</a>
+        </div>
+        <ul class="ui-list" id="inicio-atencao-lista"></ul>
+      </section>
+
+      <section class="ui-section" aria-labelledby="inicio-mes-titulo">
+        <div class="ui-section-head">
+          <h2 class="ui-section-title" id="inicio-mes-titulo">Este mês</h2>
+          <a class="ui-link" href="estatisticas.html">Estatísticas</a>
+        </div>
+        <div class="ui-kpis" id="inicio-kpis"></div>
+      </section>
+
+      <section class="ui-section" aria-labelledby="inicio-veiculos-titulo">
+        <div class="ui-section-head">
+          <h2 class="ui-section-title" id="inicio-veiculos-titulo">Veículos</h2>
+          <a class="ui-link" href="veiculos.html">Gerir</a>
+        </div>
+        <div class="vcard-grid" id="inicio-veiculos"></div>
+      </section>
+    </main>
+
+    <!-- Preenchida por nav.js (telemóvel) -->
+    <footer></footer>
+  </body>
+</html>

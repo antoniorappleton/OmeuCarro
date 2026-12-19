@@ -7,22 +7,10 @@
     "indexes": "firestore.indexes.json"
   },
   "hosting": {
-    "public": ".",
+    "public": "public",
     "ignore": [
-      "firebase.json",
       "**/.*",
-      "**/.*/**",
-      "**/*.log",
-      "README.md",
-      "PENDENTES-E-MELHORIAS.txt",
-      "firestore.rules",
-      "firestore.indexes.json",
-      "**/node_modules/**",
-      "functions/**",
-      "companion/**",
-      "docs/**",
-      "archive/**",
-      "Interpretar Leituras OBD2.html.pdf"
+      "**/*.log"
     ]
   },
   "emulators": {
@@ -30,7 +18,7 @@
       "port": 5001
     },
     "firestore": {
-      "port": 8080
+      "port": 8085
     },
     "ui": {
       "enabled": true,
