@@ -18,9 +18,9 @@ if (window.location.search.includes("nocache=1")) {
   window.addEventListener("load", () => {
     // FORCE UPDATE CHECKS: Append version to URL to bypass browser cache of the SW file itself
     navigator.serviceWorker
-      .register("/service-worker.js?v=41")
+      .register("/service-worker.js?v=42")
       .then((reg) => {
-        console.log("Service Worker registado com sucesso (v41):", reg);
+        console.log("Service Worker registado com sucesso (v42):", reg);
 
         // Check for updates periodically
         reg.update();

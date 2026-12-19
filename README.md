@@ -20,7 +20,7 @@ O **L100** é uma Progressive Web App (PWA) de alto desempenho desenhada para si
 - **⛽ Histórico de Abastecimentos**: Análise detalhada de consumos (L/100km) e gastos acumulados por veículo.
 - **📱 PWA de Última Geração**:
   - Instalação como App nativa.
-  - Suporte Offline robusto com Service Worker v41, incluindo os recursos de exportação PDF em cache quando instalados online.
+  - Suporte Offline robusto com Service Worker v42, incluindo os recursos de exportação PDF em cache quando instalados online.
   - Cache versionado para atualizações instantâneas.
 
 ---

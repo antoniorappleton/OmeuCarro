@@ -3,8 +3,8 @@
 // ===============================
 
 // Aumenta a versão sempre que fizeres deploy
-const STATIC_CACHE = "l100-static-v41";
-const RUNTIME_CACHE = "l100-runtime-v41";
+const STATIC_CACHE = "l100-static-v42";
+const RUNTIME_CACHE = "l100-runtime-v42";
 const TILES_CACHE = "l100-tiles-v40";
 const OFFLINE_EXTERNAL_ASSETS = new Set([
   "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
@@ -102,7 +102,7 @@ self.addEventListener("install", (event) => {
 // ACTIVATE – Limpa caches antigas
 // ===============================
 self.addEventListener("activate", (event) => {
-  console.log("[SW] Activate v41");
+  console.log("[SW] Activate v42");
 
   event.waitUntil(
     caches.keys().then((names) =>
