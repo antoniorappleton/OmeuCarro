@@ -71,13 +71,13 @@
           sub: "Litros, preço e quilómetros",
         })}
         ${opcaoFolha({
-          href: vid ? `veiculo.html?id=${vid}#manutencoes` : "veiculos.html",
+          href: vid ? `veiculo.html?id=${vid}#nova-reparacao` : "veiculos.html",
           icone: "wrench",
           titulo: "Reparação ou manutenção",
           sub: doCarro || "Escolha o veículo",
         })}
         ${opcaoFolha({
-          href: vid ? `veiculo.html?id=${vid}#docs` : "veiculos.html",
+          href: vid ? `veiculo.html?id=${vid}#novo-documento` : "veiculos.html",
           icone: "file-text",
           titulo: "Documento",
           sub: doCarro || "Seguro, inspeção, faturas…",

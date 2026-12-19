@@ -136,6 +136,22 @@
     return { moeda: settings?.moeda || "EUR", veiculos: vms, kpis, atencao, info };
   }
 
+  /**
+   * Prazos de um só veículo (página do veículo).
+   * @returns {Promise<{id, veiculo, prazos, estado}|null>}
+   */
+  async function carregarVeiculo(id) {
+    const doc = await db.collection("veiculos").doc(id).get();
+    if (!doc.exists) return null;
+    const v = { id: doc.id, ...doc.data() };
+    const [planos, analytics] = await Promise.all([
+      getManutencoesPlaneadas(id).catch(() => []),
+      getVehicleAnalytics(id).catch(() => null),
+    ]);
+    const prazos = L100Prazos.prazosDoVeiculo(v, { hoje: new Date(), planos, analytics });
+    return { id, veiculo: v, prazos, estado: L100Prazos.resumoVeiculo(prazos) };
+  }
+
   function contadorAlertas() {
     try {
       return Number(localStorage.getItem(CHAVE_CONTADOR)) || 0;
@@ -144,5 +160,5 @@
     }
   }
 
-  window.L100Frota = { carregar, contadorAlertas };
+  window.L100Frota = { carregar, carregarVeiculo, contadorAlertas };
 })();

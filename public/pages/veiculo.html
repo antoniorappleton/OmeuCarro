@@ -6,39 +6,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Veículo – L100</title>
 
-  <link rel="stylesheet" href="../css/style.css?v=42" />
-  <link rel="stylesheet" href="../css/home.css?v=42" />
-  <link rel="stylesheet" href="../css/cards.css?v=42" />
-  <link rel="stylesheet" href="../css/responsive.css?v=42" />
-  <link rel="stylesheet" href="../css/trip-summary.css?v=42" />
-  <link rel="stylesheet" href="../css/ui.css?v=42" />
-  <script src="../js/core/theme.js?v=42"></script>
+  <link rel="stylesheet" href="../css/style.css?v=43" />
+  <link rel="stylesheet" href="../css/home.css?v=43" />
+  <link rel="stylesheet" href="../css/cards.css?v=43" />
+  <link rel="stylesheet" href="../css/responsive.css?v=43" />
+  <link rel="stylesheet" href="../css/trip-summary.css?v=43" />
+  <link rel="stylesheet" href="../css/ui.css?v=43" />
+  <script src="../js/core/theme.js?v=43"></script>
 
   <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js?v=42"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js?v=43"></script>
 
   <!-- Firebase v9 (compat) -->
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js?v=42"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js?v=42"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js?v=42"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js?v=42"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-functions-compat.js?v=42"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js?v=43"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js?v=43"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js?v=43"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js?v=43"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-functions-compat.js?v=43"></script>
 
-  <script defer src="../js/core/firebase-config.js?v=42"></script>
-  <script defer src="../js/core/auth.js?v=42"></script>
-  <script defer src="../js/modules/analytics.js?v=42"></script>
-  <script defer src="../js/core/firestore.js?v=42"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js?v=42"></script>
-  <script defer src="../js/utils/notifications.js?v=42"></script>
-  <script defer src="../js/utils/utils.js?v=42"></script>
+  <script defer src="../js/core/firebase-config.js?v=43"></script>
+  <script defer src="../js/core/auth.js?v=43"></script>
+  <script defer src="../js/modules/analytics.js?v=43"></script>
+  <script defer src="../js/core/firestore.js?v=43"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js?v=43"></script>
+  <script defer src="../js/utils/notifications.js?v=43"></script>
+  <script defer src="../js/utils/utils.js?v=43"></script>
   <!-- JSZip for Torque CSV/ZIP import -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js?v=42"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js?v=43"></script>
   <!-- depois os ficheiros específicos da página -->
-  <script defer src="../js/utils/tripMetrics.js?v=42"></script>
-  <script defer src="../js/modules/veiculo.js?v=42"></script>
+  <script defer src="../js/utils/tripMetrics.js?v=43"></script>
+  <script defer src="../js/modules/veiculo.js?v=43"></script>
   <!-- Navegação única (remake) -->
-  <script defer src="../js/ui/ui.js?v=42"></script>
-  <script defer src="../js/ui/nav.js?v=42"></script>
+  <script defer src="../js/ui/ui.js?v=43"></script>
+  <script defer src="../js/ui/nav.js?v=43"></script>
+  <script defer src="../js/domain/prazos.js?v=43"></script>
+  <script defer src="../js/data/frota.js?v=43"></script>
+  <script defer src="../js/pages/veiculo-separadores.js?v=43"></script>
 </head>
 
 <body class="app-page" data-page="vehicle-detail">
@@ -48,7 +51,7 @@
   <!-- HEADER PREMIUM -->
   <header class="app-header glass-header">
     <div class="app-header-left">
-      <a href="dashboard.html" class="icon-btn-sm" aria-label="Voltar à dashboard">
+      <a href="veiculos.html" class="icon-btn-sm" aria-label="Voltar aos veículos">
         <svg class="icon">
           <use href="../assets/icons/icons-unified.svg#icon-arrow-left"></use>
         </svg>
@@ -130,14 +133,15 @@
 
     <!-- 2. PRIMARY ACTIONS (Premium Grid) -->
     <section class="action-grid-premium">
-      <button id="btn-add-fuel" class="action-card-premium gradient-1">
+      <a id="btn-abastecer" class="action-card-premium gradient-1" href="abastecer.html">
         <div class="action-icon">
           <svg class="icon">
             <use href="../assets/icons/icons-unified.svg#icon-fuel"></use>
           </svg>
         </div>
         <span class="action-label">Abastecer</span>
-      </button>
+      </a>
+      <button id="btn-add-fuel" type="button" hidden></button>
 
       <a id="btn-trip-live" class="action-card-premium glass" href="#">
         <div class="action-icon">
@@ -145,7 +149,7 @@
             <use href="../assets/icons/icons-unified.svg#icon-gauge"></use>
           </svg>
         </div>
-        <span class="action-label">Viagem ao Vivo</span>
+        <span class="action-label">Viagem</span>
       </a>
 
       <button id="btn-add-doc" class="action-card-premium glass">
@@ -172,15 +176,20 @@
             <use href="../assets/icons/icons-unified.svg#icon-clipboard"></use>
           </svg>
         </div>
-        <span class="action-label">Plano de Manutenção</span>
+        <span class="action-label">Plano</span>
       </button>
     </section>
+    <!-- SEPARADORES DO VEÍCULO (vt-separadores.js) -->
+    <nav class="vt-tabs" role="tablist" aria-label="Secções do veículo">
+      <button type="button" role="tab" class="vt-tab" id="vt-tab-resumo" data-vtab="resumo" aria-controls="vt-resumo" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons/icons-unified.svg#icon-dashboard"></use></svg><span>Resumo</span></button>
+      <button type="button" role="tab" class="vt-tab" id="vt-tab-registos" data-vtab="registos" aria-controls="vt-registos" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons/icons-unified.svg#icon-list"></use></svg><span>Registos</span></button>
+      <button type="button" role="tab" class="vt-tab" id="vt-tab-prazos" data-vtab="prazos" aria-controls="vt-prazos" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons/icons-unified.svg#icon-calendar"></use></svg><span>Prazos</span><span class="ui-badge vt-tab-badge hidden" id="vt-prazos-badge"></span></button>
+      <button type="button" role="tab" class="vt-tab" id="vt-tab-docs" data-vtab="docs" aria-controls="vt-docs" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons/icons-unified.svg#icon-file"></use></svg><span class="vt-longo">Documentos</span><span class="vt-curto">Docs</span></button>
+      <button type="button" role="tab" class="vt-tab" id="vt-tab-saude" data-vtab="saude" aria-controls="vt-saude" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons/icons-unified.svg#icon-activity"></use></svg><span>Saúde</span></button>
+    </nav>
 
-    <!-- 2.5 ANALYTICS (MOVED TO FAB) -->
-    <!-- Content moved to floating-fab-container -->
-
-    <!-- 3. COMPACT KPIs -->
-    <section class="stats-grid vehicle-kpis-compact">
+    <section id="vt-resumo" class="vt-panel" role="tabpanel" aria-labelledby="vt-tab-resumo">
+      <section class="stats-grid vehicle-kpis-compact">
       <article class="stats-card compact">
         <span class="muted">Gasto Total</span>
         <strong id="kpi-gasto">€0</strong>
@@ -206,148 +215,11 @@
         </div>
       </article>
     </section>
-
-    <!-- 4. ALERTS (MOVED TO FAB) -->
-    <!-- Content moved to floating-fab-container -->
-
-    <!-- 5. TABS (History) -->
-    <div class="tabs-header-row" style="justify-content: flex-start; gap: 12px; align-items: center">
-      <h3 class="vehicle-section-title">
-        <svg class="icon">
-          <use href="../assets/icons/icons-unified.svg#icon-list"></use>
-        </svg>
-        Histórico
-      </h3>
-      <button id="btn-toggle-tabs" class="icon-btn-sm" aria-label="Recolher histórico" aria-expanded="true">
-        <svg class="icon">
-          <use href="../assets/icons/icons-unified.svg#icon-chevron-up"></use>
-        </svg>
-      </button>
-    </div>
-    <nav class="section-tabs" aria-label="Histórico">
-      <button class="tab-btn is-active" type="button" data-tab="fuel" aria-controls="tab-fuel">
-        <svg class="icon">
-          <use href="../assets/icons/icons-unified.svg#icon-fuel"></use>
-        </svg>
-        <span>Abastecimentos</span>
-      </button>
-      <button class="tab-btn" type="button" data-tab="docs" aria-controls="tab-docs">
-        <svg class="icon">
-          <use href="../assets/icons/icons-unified.svg#icon-file"></use>
-        </svg>
-        <span>Documentos</span>
-      </button>
-      <button class="tab-btn" type="button" data-tab="maint" aria-controls="tab-maint">
-        <svg class="icon">
-          <use href="../assets/icons/icons-unified.svg#icon-wrench"></use>
-        </svg>
-        <span>Reparações</span>
-      </button>
-    </nav>
-
-    <!-- TAB: FUEL -->
-    <section id="tab-fuel" class="tab-content" style="margin-bottom: 32px">
-      <div id="fuel-empty" class="vehicles-empty hidden">
-        <div class="vehicles-empty-icon">
-          <svg class="icon">
-            <use href="../assets/icons/icons-unified.svg#icon-fuel"></use>
-          </svg>
-        </div>
-        <h3>Nenhum abastecimento</h3>
-        <p>Registe o primeiro abastecimento deste veículo.</p>
-      </div>
-      <div id="fuel-list" class="fuel-list"></div>
-    </section>
-
-    <!-- TAB: DOCS -->
-    <section id="tab-docs" class="tab-content hidden" style="margin-bottom: 80px">
-      <div class="card">
-        <div class="card-body">
-          <div class="list-filters" style="
-                margin-bottom: 12px;
-                display: flex;
-                justify-content: flex-end;
-              ">
-            <select id="docs-filter" style="
-                  padding: 6px;
-                  border-radius: 8px;
-                  border: 1px solid var(--border-light);
-                  background: var(--color-bg);
-                  color: var(--color-text-main);
-                ">
-              <option value="Todos">Todos</option>
-              <option value="Carro">Documentos do carro</option>
-              <option value="Outros">Outros</option>
-            </select>
-          </div>
-          <div id="docs-list" style="display: grid; gap: 12px"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB: MAINT (+ Planning) -->
-    <section id="tab-maint" class="tab-content hidden" style="margin-bottom: 80px">
-      <!-- Planeamento (Integrated) -->
-      <div class="card" style="margin-bottom: 16px">
-        <header class="card-header">
-          <h3 class="vehicle-section-title">
-            <svg class="icon">
-              <use href="../assets/icons/icons-unified.svg#icon-clipboard"></use>
-            </svg>
-            Próxima Manutenção
-          </h3>
-          <button id="btn-add-plan" class="icon-btn-sm" aria-label="Novo Plano">
-            <svg class="icon">
-              <use href="../assets/icons/icons-unified.svg#icon-plus"></use>
-            </svg>
-          </button>
-        </header>
-        <div class="card-body">
-          <div id="plan-list" style="
-                display: grid;
-                gap: 12px;
-                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-              "></div>
-          <div id="plan-empty" class="vehicles-empty" style="display: none; margin: 0; padding: 12px">
-            <p style="font-size: 0.9rem">Nenhum plano definido.</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Histórico -->
-      <div class="card">
-        <header class="card-header">
-          <h3 class="vehicle-section-title">
-            <svg class="icon">
-              <use href="../assets/icons/icons-unified.svg#icon-wrench"></use>
-            </svg>
-            Histórico
-          </h3>
-        </header>
-        <div class="card-body">
-          <div id="maint-empty" class="vehicles-empty hidden" style="margin: 0; padding: 20px">
-            <p>Nenhuma reparação registada.</p>
-          </div>
-          <div id="maint-list" style="display: grid; gap: 12px"></div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- FOOTER -->
-  <footer><!-- preenchida por nav.js --></footer>
-
-  <!-- FLOATING METRICS (SIDEBAR/FAB) -->
-  <div class="floating-fab-container">
-    <!-- 1. METRICS CARD -->
-    <div id="floating-metrics-card" class="floating-card hidden">
+      <div class="vt-grid">
+        <div id="floating-metrics-card" class="vt-card">
       <div class="floating-card-header">
-        <span class="muted">Métricas Globais</span>
-        <button id="btn-close-float" class="icon-btn-xs" style="border: none; background: transparent">
-          <svg class="icon">
-            <use href="../assets/icons/icons-unified.svg#icon-close"></use>
-          </svg>
-        </button>
+        <span class="muted">Custos acumulados</span>
+        
       </div>
       <div class="floating-card-content">
         <div class="metric-float-item">
@@ -364,16 +236,10 @@
         </div>
       </div>
     </div>
-
-    <!-- 2. ANALYTICS CARD (MOVED) -->
-    <div id="section-analytics" class="floating-card hidden">
+        <div id="section-analytics" class="vt-card">
       <div class="floating-card-header">
         <span class="muted">Combustível & Autonomia</span>
-        <button id="btn-close-analytics" class="icon-btn-xs" style="border: none; background: transparent">
-          <svg class="icon">
-            <use href="../assets/icons/icons-unified.svg#icon-close"></use>
-          </svg>
-        </button>
+        
       </div>
       <div class="card-body" style="padding: 0; margin-top: 12px">
         <!-- Header removed/simplified since it's now a popup header -->
@@ -446,16 +312,80 @@
         </div>
       </div>
     </div>
+      </div>
+    </section>
 
-    <!-- 3. ALERTS CARD (MOVED) -->
-    <div id="section-alerts" class="floating-card hidden">
-      <div class="floating-card-header">
-        <span class="muted">Alertas e Prazos</span>
-        <button id="btn-close-alerts" class="icon-btn-xs" style="border: none; background: transparent">
+    <section id="vt-registos" class="vt-panel hidden" role="tabpanel" aria-labelledby="vt-tab-registos">
+      <div class="ui-filters vt-seg" role="group" aria-label="Tipo de registo">
+        <button type="button" class="ui-filter is-active" data-tab="fuel" aria-pressed="true">Abastecimentos</button>
+        <button type="button" class="ui-filter" data-tab="maint" aria-pressed="false">Reparações</button>
+      </div>
+      <section id="tab-fuel" class="tab-content">
+      <div id="fuel-empty" class="vehicles-empty hidden">
+        <div class="vehicles-empty-icon">
           <svg class="icon">
-            <use href="../assets/icons/icons-unified.svg#icon-close"></use>
+            <use href="../assets/icons/icons-unified.svg#icon-fuel"></use>
           </svg>
-        </button>
+        </div>
+        <h3>Nenhum abastecimento</h3>
+        <p>Registe o primeiro abastecimento deste veículo.</p>
+      </div>
+      <div id="fuel-list" class="fuel-list"></div>
+    </section>
+      <section id="tab-maint" class="tab-content hidden">
+        <div class="card">
+        <header class="card-header">
+          <h3 class="vehicle-section-title">
+            <svg class="icon">
+              <use href="../assets/icons/icons-unified.svg#icon-wrench"></use>
+            </svg>
+            Histórico
+          </h3>
+        </header>
+        <div class="card-body">
+          <div id="maint-empty" class="vehicles-empty hidden" style="margin: 0; padding: 20px">
+            <p>Nenhuma reparação registada.</p>
+          </div>
+          <div id="maint-list" style="display: grid; gap: 12px"></div>
+        </div>
+      </div>
+      </section>
+    </section>
+
+    <section id="vt-prazos" class="vt-panel hidden" role="tabpanel" aria-labelledby="vt-tab-prazos">
+      <div class="vt-card">
+        <div class="floating-card-header"><span class="muted">Próximos prazos</span></div>
+        <ul id="vt-prazos-lista" class="ui-list" aria-live="polite"></ul>
+      </div>
+      <div class="card" style="margin-bottom: 16px">
+        <header class="card-header">
+          <h3 class="vehicle-section-title">
+            <svg class="icon">
+              <use href="../assets/icons/icons-unified.svg#icon-clipboard"></use>
+            </svg>
+            Planos de manutenção
+          </h3>
+          <button id="btn-add-plan" class="icon-btn-sm" aria-label="Novo Plano">
+            <svg class="icon">
+              <use href="../assets/icons/icons-unified.svg#icon-plus"></use>
+            </svg>
+          </button>
+        </header>
+        <div class="card-body">
+          <div id="plan-list" style="
+                display: grid;
+                gap: 12px;
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+              "></div>
+          <div id="plan-empty" class="vehicles-empty" style="display: none; margin: 0; padding: 12px">
+            <p style="font-size: 0.9rem">Nenhum plano definido.</p>
+          </div>
+        </div>
+      </div>
+      <div id="section-alerts" class="vt-card vt-avisos">
+      <div class="floating-card-header">
+        <span class="muted">Lembretes por notificação</span>
+        
       </div>
       <div class="card-body" style="padding: 0; margin-top: 12px">
         <h4 class="muted" style="font-size: 0.75rem; text-transform: uppercase">
@@ -577,57 +507,39 @@
         </details>
       </div>
     </div>
+    </section>
 
-    <!-- BUTTONS STACK -->
-    <div class="floating-buttons-stack" style="display: flex; flex-direction: column; gap: 12px">
-      <button id="btn-float-analytics" class="fab-right hidden" aria-label="Analytics" style="
-            background: var(--color-surface);
-            color: var(--color-primary-start);
-          ">
-        <svg class="icon">
-          <use href="../assets/icons/icons-unified.svg#icon-fuel"></use>
-        </svg>
-      </button>
-
-      <button id="btn-float-alerts" class="fab-right hidden" aria-label="Alertas"
-        style="background: var(--color-surface); color: var(--color-warning)">
-        <svg class="icon">
-          <use href="../assets/icons/icons-unified.svg#icon-bell"></use>
-        </svg>
-      </button>
-
-      <button id="btn-float-obd" class="fab-right" aria-label="Torque OBD"
-        style="background: var(--color-surface); color: #00d2ff">
-        <svg class="icon">
-          <use href="../assets/icons/icons-unified.svg#icon-activity"></use>
-        </svg>
-      </button>
-
-      <button id="btn-float-toggle" class="fab-right" aria-label="Ver métricas">
-        <svg class="icon">
-          <use href="../assets/icons/icons-unified.svg#icon-dashboard"></use>
-        </svg>
-      </button>
-    </div>
-  </div>
-
-  <!-- 4. SAÚDE & VIAGENS -->
-  <div id="obd-modal" class="modal hidden">
-    <div class="modal-overlay"></div>
-    <div class="modal-card">
-      <div class="modal-header">
-        <span class="obd-modal-title">
-          <svg class="icon-sm">
-            <use href="../assets/icons/icons-unified.svg#icon-activity"></use>
-          </svg>
-          Saúde &amp; Viagens
-        </span>
-        <button id="btn-close-obd" class="icon-btn-xs" style="border: none; background: transparent" aria-label="Fechar">
-          <svg class="icon">
-            <use href="../assets/icons/icons-unified.svg#icon-close"></use>
-          </svg>
-        </button>
+    <section id="vt-docs" class="vt-panel hidden" role="tabpanel" aria-labelledby="vt-tab-docs">
+      <section id="tab-docs" class="tab-content">
+      <div class="card">
+        <div class="card-body">
+          <div class="list-filters" style="
+                margin-bottom: 12px;
+                display: flex;
+                justify-content: flex-end;
+              ">
+            <select id="docs-filter" style="
+                  padding: 6px;
+                  border-radius: 8px;
+                  border: 1px solid var(--border-light);
+                  background: var(--color-bg);
+                  color: var(--color-text-main);
+                ">
+              <option value="Todos">Todos</option>
+              <option value="Carro">Documentos do carro</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+          <div id="docs-list" style="display: grid; gap: 12px"></div>
+        </div>
       </div>
+    </section>
+    </section>
+
+    <section id="vt-saude" class="vt-panel hidden" role="tabpanel" aria-labelledby="vt-tab-saude">
+      <div id="obd-modal" class="vt-saude">
+    <div class="vt-saude-card">
+      
 
       <nav class="modal-tabs obd-tabs" role="tablist">
         <button class="obd-tab active" data-tab="ultima" role="tab">Última viagem</button>
@@ -636,7 +548,7 @@
         <button class="obd-tab" data-tab="tendencias" role="tab">Tendências</button>
       </nav>
 
-      <div class="modal-body">
+      <div class="vt-saude-body">
         <!-- TAB: ÚLTIMA VIAGEM -->
         <div id="tab-ultima" class="tab-panel">
           <div id="last-trip-empty" class="vehicles-empty hidden" style="padding: 20px 0">
@@ -779,7 +691,13 @@
         </div>
       </div> <!-- Close modal-body -->
     </div> <!-- Close modal-card -->
-  </div> <!-- Close obd-modal -->
+  </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer><!-- preenchida por nav.js --></footer>
+  
 
   <!-- MODAL: NOVA REPARAÇÃO -->
   <div id="maint-modal" class="modal hidden">

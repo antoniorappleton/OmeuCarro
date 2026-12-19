@@ -254,7 +254,12 @@ A pedido, a fase 2 (UI) avançou antes da fase 1 (dados). Os ecrãs novos leem o
 - **Página do veículo:** passou a abrir o separador pedido no endereço (`#manutencoes`, `#docs`), que os botões já usavam mas que era ignorado.
 - **Removido:** `home.js` e `dashboard.js`, que só o painel antigo usava. Acrescentados ao sprite os ícones em falta (`alert-triangle`, `thermometer`, `zap`) e dois novos (`more`, `shield`).
 
-Próximo na fase 2: página do veículo em separadores (Resumo · Registos · Prazos · Documentos · Saúde), Abastecer em menos de 3 toques e primeira utilização (pessoal/frota).
+### Fase 2, 2.ª parte (19/12/2026)
+- **Abastecer** (`abastecer.html`): carro já escolhido, foco nos km, litros e total pago (o preço por litro é calculado), "Atestei o depósito" lembrado por carro, o resto em "Mais detalhes". **Corrige um erro antigo:** a página chamava uma função inexistente e nenhum abastecimento feito por ela era guardado.
+- **Página do veículo em separadores:** Resumo (números, custos, consumo e autonomia), Registos (abastecimentos e reparações), Prazos (lista do domínio, planos de manutenção e lembretes), Documentos e Saúde (o antigo modal OBD, agora em linha). Os botões flutuantes desapareceram; as acções passaram a uma fila compacta. O endereço abre o sítio certo: `#abastecimentos`, `#reparacoes`, `#nova-reparacao`, `#manutencoes`, `#novo-plano`, `#novo-documento`, ou o nome do separador. O "Registar" da navegação usa estes atalhos.
+- Lógica dos separadores em `js/pages/veiculo-separadores.js`; `veiculo.js` avisa quando está pronto (`l100:veiculo-pronto`). Dividir `veiculo.js` (≈4 150 linhas) por separador fica para quando a fase 1 mudar a origem dos dados.
+
+Próximo na fase 2: primeira utilização (pessoal/frota). A fase 1 (espaços, membros, migração) espera pelo backup do Firestore.
 
 ---
 

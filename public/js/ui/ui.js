@@ -166,7 +166,7 @@
   function linhaAlerta(item) {
     const li = document.createElement("li");
     li.className = "ui-list-item";
-    const sub = [item.veiculoNome, item.matricula].filter(Boolean).join(" · ");
+    const sub = item.sub ?? [item.veiculoNome, item.matricula].filter(Boolean).join(" · ");
     li.innerHTML = `
       <a class="ui-list-link" href="${urlAcao(item, item.veiculoId)}">
         <span class="ui-list-icon ui-list-icon--${item.severidade}">${icon(ICONE_TIPO[item.tipo] || "bell")}</span>

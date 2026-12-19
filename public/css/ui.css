@@ -1254,3 +1254,160 @@ footer.ui-bottomnav {
   opacity: 0.6;
   cursor: wait;
 }
+
+/* ---------- Página do veículo: separadores ---------- */
+.vt-tabs {
+  position: sticky;
+  top: calc(var(--header-height, 64px) + 4px);
+  z-index: 5;
+  display: flex;
+  gap: 4px;
+  margin: 8px 0 16px;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-radius: 999px;
+  background: var(--color-surface);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--ui-shadow);
+}
+.vt-tabs::-webkit-scrollbar { display: none; }
+
+.vt-tab {
+  position: relative;
+  flex: 1 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.vt-tab .icon { width: 17px; height: 17px; }
+.vt-tab:hover { color: var(--color-text-main); }
+.vt-tab.is-active {
+  background: var(--ui-brand);
+  color: #fff;
+}
+[data-theme="dark"] .vt-tab.is-active { color: #0f172a; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .vt-tab.is-active { color: #0f172a; }
+}
+.vt-tab:focus-visible {
+  outline: 3px solid var(--ui-brand-accent);
+  outline-offset: 2px;
+}
+.vt-tab-badge {
+  position: static;
+  margin-left: 2px;
+  padding: 0 5px;
+  background: var(--ui-aviso);
+}
+.vt-tab-badge--critico { background: var(--ui-critico); }
+
+/* Em telemóvel os separadores mostram só o texto, para caberem */
+@media (max-width: 520px) {
+  .vt-tab { padding: 0 10px; font-size: 0.8rem; }
+  .vt-tab .icon { display: none; }
+}
+
+.vt-panel { margin-bottom: 32px; }
+.vt-panel > * + * { margin-top: var(--ui-gap); }
+
+.vt-grid {
+  display: grid;
+  gap: var(--ui-gap);
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.vt-card {
+  padding: 16px;
+  border-radius: var(--ui-radius);
+  background: var(--color-surface);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--ui-shadow);
+}
+.vt-card .floating-card-header { margin-bottom: 8px; }
+.vt-card .floating-card-header .muted {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.vt-card .floating-card-content {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.vt-card .metric-float-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.vt-card .metric-float-item .label { font-size: 0.75rem; color: var(--color-text-muted); }
+.vt-card .metric-float-item strong { font-size: 1.05rem; }
+.vt-card .ui-list { margin: 0; padding: 0; list-style: none; }
+
+/* Os prazos de seguro/IUC/inspeção e manutenção já aparecem em "Próximos prazos";
+   no cartão de lembretes fica só a configuração */
+.vt-avisos .card-body > h4,
+.vt-avisos .card-body > .vehicle-alerts-summary { display: none !important; }
+.vt-avisos .card-body { margin-top: 0 !important; }
+
+.vt-seg { margin-bottom: 4px; }
+
+/* Saúde: antigo modal, agora em linha */
+.vt-saude-card { display: block; }
+.vt-saude .obd-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.vt-saude-body { padding: 0; }
+.vt-curto { display: none; }
+@media (max-width: 520px) {
+  .vt-longo { display: none; }
+  .vt-curto { display: inline; }
+}
+
+/* Acções do veículo: uma fila compacta em vez de cinco blocos grandes */
+body[data-page="vehicle-detail"] .action-grid-premium {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 4px;
+  padding: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+body[data-page="vehicle-detail"] .action-grid-premium::-webkit-scrollbar { display: none; }
+body[data-page="vehicle-detail"] .action-card-premium {
+  flex: 1 0 auto;
+  flex-direction: row;
+  gap: 8px;
+  min-height: 48px;
+  height: auto;
+  padding: 0 14px;
+  border-radius: 999px;
+  text-decoration: none;
+}
+body[data-page="vehicle-detail"] .action-card-premium .action-icon {
+  width: 28px;
+  height: 28px;
+  margin: 0;
+}
+body[data-page="vehicle-detail"] .action-card-premium .action-icon .icon { width: 16px; height: 16px; }
+body[data-page="vehicle-detail"] .action-card-premium .action-label {
+  font-size: 0.85rem;
+  white-space: nowrap;
+}

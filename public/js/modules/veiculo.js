@@ -34,40 +34,6 @@ document.addEventListener("DOMContentLoaded", () => {
   // HELPERS
   // =========================
 
-  function initTabs() {
-    const tabs = Array.from(
-      document.querySelectorAll("main .tab-btn[data-tab]"),
-    );
-    const panels = {
-      fuel: document.getElementById("tab-fuel"),
-      docs: document.getElementById("tab-docs"),
-      maint: document.getElementById("tab-maint"),
-    };
-
-    function setActive(key) {
-      tabs.forEach((b) =>
-        b.classList.toggle("is-active", b.dataset.tab === key),
-      );
-      Object.entries(panels).forEach(([k, el]) => {
-        if (!el) return;
-        el.classList.toggle("hidden", k !== key);
-      });
-    }
-
-    tabs.forEach((b) =>
-      b.addEventListener("click", () => setActive(b.dataset.tab)),
-    );
-
-    // Separador pedido no endereço (#manutencoes, #docs, #abastecimentos),
-    // usado pelos cartões, pelos Alertas e pelo botão Registar
-    const porHash = { "#manutencoes": "maint", "#docs": "docs", "#abastecimentos": "fuel" };
-    const pedido = porHash[location.hash];
-    setActive(pedido || "fuel");
-    if (pedido && panels[pedido]) {
-      setTimeout(() => panels[pedido].scrollIntoView({ behavior: "smooth", block: "start" }), 300);
-    }
-  }
-
   async function renderReparacoes(veiculoId, settings) {
     const list = document.getElementById("maint-list");
     const empty = document.getElementById("maint-empty");
@@ -300,37 +266,6 @@ document.addEventListener("DOMContentLoaded", () => {
         console.error(e);
         msg.textContent = "Erro ao guardar documento.";
       }
-    });
-  }
-
-  function setupTabsToggle(vehicleId) {
-    const btn = document.getElementById("btn-toggle-tabs");
-    const container = document.querySelector("main");
-
-    if (!btn || !container) return;
-
-    const storageKey = `l100_vehicle_tabsCollapsed_${vehicleId}`;
-    let isCollapsed = localStorage.getItem(storageKey) === "true";
-
-    function update() {
-      if (isCollapsed) {
-        container.classList.add("tabs-collapsed");
-        btn.setAttribute("aria-expanded", "false");
-        btn.innerHTML = `<svg class="icon"><use href="../assets/icons/icons-unified.svg#icon-chevron-down"></use></svg>`;
-      } else {
-        container.classList.remove("tabs-collapsed");
-        btn.setAttribute("aria-expanded", "true");
-        btn.innerHTML = `<svg class="icon"><use href="../assets/icons/icons-unified.svg#icon-chevron-up"></use></svg>`;
-      }
-    }
-
-    // Apply initial state
-    update();
-
-    btn.addEventListener("click", () => {
-      isCollapsed = !isCollapsed;
-      localStorage.setItem(storageKey, String(isCollapsed));
-      update();
     });
   }
 
@@ -1762,7 +1697,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!modalObd) return;
 
       const openObd = (tab = "ultima") => {
-        modalObd.classList.remove("hidden");
+        // A Saúde é agora um separador da página
+        if (window.L100Veiculo) window.L100Veiculo.mostrar("saude", { carregar: false });
         // Trigger tab click if needed
         const tabBtn = modalObd.querySelector(`[data-tab="${tab}"]`);
         if (tabBtn) tabBtn.click();
@@ -2938,8 +2874,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // 🛡️ DATA REPAIR
     await checkAndFixCorruptedData(veiculoId, v);
 
-    initTabs();
-    setupTabsToggle(veiculoId);
+    // Separadores e atalhos do endereço vivem em js/pages/veiculo-separadores.js
+    document.dispatchEvent(new CustomEvent("l100:veiculo-pronto", { detail: { veiculoId } }));
 
     // --- INTERNAL HELPER (Moved inside init to access renderAnalyticsCard) ---
     async function checkAndFixCorruptedData(veiculoId, v) {
