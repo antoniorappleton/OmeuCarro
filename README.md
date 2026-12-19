@@ -43,7 +43,7 @@ O site publicado é só a pasta `public/`. O resto do repositório nunca é publ
 ```bash
 node tools/check-encoding.js
 npm --prefix functions test
-# Com o emulador (exige Java 21+):
+# Com o emulador (o firebase-tools recente exige Java 25+):
 firebase emulators:exec --only functions,firestore --project demo-omeucarro "npm --prefix functions test && npm --prefix tests/rules test"
 ```
 

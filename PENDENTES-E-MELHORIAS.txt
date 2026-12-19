@@ -88,7 +88,7 @@ Como testar antes de um deploy
 =====================================================================
   npm --prefix functions test
   firebase emulators:exec --only functions,firestore --project demo-omeucarro "npm --prefix functions test"
-    (o emulador do Firestore usa a porta 8085 e exige Java 21+)
+    (o emulador do Firestore usa a porta 8085; o firebase-tools recente exige Java 25+)
   Regras: acrescentar "&& npm --prefix tests/rules test" ao comando acima.
   Ao mudar ficheiros da app: subir ?v=NN em todas as páginas e os nomes
   das caches em service-worker.js (STATIC/RUNTIME/TILES).

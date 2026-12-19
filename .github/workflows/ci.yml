@@ -15,9 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -25,11 +25,11 @@ jobs:
             functions/package-lock.json
             tests/rules/package-lock.json
 
-      # O emulador do Firestore exige Java 21+
-      - uses: actions/setup-java@v4
+      # O firebase-tools recente exige Java 25+ para os emuladores
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "25"
 
       - name: Codificação do texto (UTF-8)
         run: node tools/check-encoding.js
