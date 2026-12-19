@@ -47,6 +47,19 @@ jobs:
         run: node --test "tests/domain/*.test.js"
 
       - name: Functions + regras no emulador
-        run: >
-          firebase emulators:exec --only functions,firestore --project demo-omeucarro
-          "npm --prefix functions test && npm --prefix tests/rules test"
+        run: |
+          set -o pipefail
+          firebase emulators:exec --only functions,firestore --project demo-omeucarro \
+            "npm --prefix functions test && npm --prefix tests/rules test" 2>&1 | tee emulador.log
+
+      # Em caso de falha, as linhas de erro aparecem como anotações no resumo da execução
+      - name: Resumo dos erros do emulador
+        if: failure()
+        run: |
+          grep -E "^not ok|Error|error:|ERR!|exited with code|failed|# fail" emulador.log \
+            | grep -v "NOT_FOUND: no entity to update" | head -40 \
+            | while IFS= read -r linha; do echo "::error title=Emulador::${linha}"; done
+          for f in firebase-debug.log firestore-debug.log; do
+            [ -f "$f" ] && tail -n 15 "$f" | while IFS= read -r linha; do echo "::warning title=${f}::${linha}"; done
+          done
+          exit 0
